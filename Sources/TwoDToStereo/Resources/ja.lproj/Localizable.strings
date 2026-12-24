@@ -791,3 +791,11 @@
 "Video AutoLevel CLAHE Still Only Tooltip" = "静止画専用（毎フレームのヒストグラム再計算による露出ポンピング防止のため動画では無効）";
 "Video Deblur Playback Note" = "停止・シーク中プレビューおよび動画書き出し／一括バッチで適用されます（ライブ再生中はフレームレート維持のため自動スキップ）。";
 "Video Colorization Temporal Hint" = "動き適応・時間クロマ平滑化（Motion-Adaptive EMA）により、色フリッカーと動体残像を抑えながらモノクロ映像をカラー 3D 化します。";
+"AI 2D-to-3D Photo & Video Spatial Conversion Studio" = "AI 2D→3D 写真・動画 空間変換スタジオ";
+"Open Media / Folder" = "フォルダ・素材を開く";
+"2D Photos & 2D Videos" = "2D写真・2D動画に対応";
+"AI Depth & DIBR" = "AI深度推定・DIBR";
+"9 Engines & LaMa Clean-Plate" = "9種モデル・LaMa補完";
+"Tone, Deblur & AI Color" = "階調補正・デブラー・彩色";
+"Spatial & Batch" = "空間出力・一括バッチ";
+"MV-HEVC, SBS & Batch Queue" = "空間写真・動画・一括処理";

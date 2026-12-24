@@ -82,6 +82,7 @@ struct TwoDToStereoApp: App {
                     }
                 }
         }
+        .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1440, height: 860)
         .commands {
             CommandGroup(replacing: .appInfo) {

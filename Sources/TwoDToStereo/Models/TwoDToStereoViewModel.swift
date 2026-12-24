@@ -25,7 +25,7 @@ final class TwoDToStereoViewModel: ObservableObject {
     @Published var browserFilterKind: MediaItemKind? = nil
     @Published var browserViewMode: WorkspaceBrowserViewMode = .compactList
     @Published var isShowingFileBrowser: Bool = false
-    @Published var isShowingInspector: Bool = true
+    @Published var isShowingInspector: Bool = false
     @Published var fileBrowserWidth: CGFloat = 260
     @Published var selectedInspectorTab: TwoDToStereoInspectorTab = .convert2D3D
     @Published var lastDepthInferenceMs: Double = 0.0
@@ -513,6 +513,7 @@ final class TwoDToStereoViewModel: ObservableObject {
         lastBatchSummary = nil
         hasUnsavedFolderSettings = false
         isShowingFileBrowser = false
+        isShowingInspector = false
         currentMediaURL = nil
         currentSourceName = ""
         activeItemID = nil
@@ -584,6 +585,7 @@ final class TwoDToStereoViewModel: ObservableObject {
         currentMediaURL = std
         currentSourceName = std.lastPathComponent
         activeItemID = std.path
+        isShowingInspector = true
         undoState = undoController.clear()
 
         // フォルダ設定またはサイドカーからレシピ復元（NFC/NFD 正規化キー対応）

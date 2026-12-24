@@ -222,7 +222,7 @@ struct ContentView: View {
         } message: {
             if let err = updateManager.errorMessage { Text(err) }
         }
-        .alert("2DtoStereo は最新です", isPresented: Binding(
+        .alert(String(localized: "2DtoStereo is Up to Date"), isPresented: Binding(
             get: { updateManager.isUpToDateAlert },
             set: { updateManager.isUpToDateAlert = $0 }
         )) {
@@ -554,7 +554,7 @@ struct ContentView: View {
         return String(format: "%02d:%02d.%d", s / 60, s % 60, frac)
     }
 
-    // MARK: - Landing View (ViewStereo 準拠・Cobalt Blue グロー＋4ステップカード)
+    // MARK: - Landing View (ViewStereo 兄弟統一・Cobalt Blue 光学レチクル＆深度グリッド＋4ステップカード)
 
     private var welcomeIconImage: NSImage? {
         guard let url = Bundle.twoDToStereoResourceURL(forResource: "WelcomeIcon", withExtension: "png") else { return nil }
@@ -562,25 +562,28 @@ struct ContentView: View {
     }
 
     private var landingView: some View {
-        VStack(spacing: 24) {
+        VStack(spacing: 34) {
             ZStack {
                 ZStack {
                     Circle()
                         .fill(
                             LinearGradient(
-                                colors: [Color.brightBlue.opacity(0.34), Color.darkBlue.opacity(0.24), Color.brightTeal.opacity(0.14)],
+                                colors: [Color.brightBlue.opacity(0.36), Color.darkBlue.opacity(0.24), Color.brightTeal.opacity(0.14)],
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
                             )
                         )
-                        .frame(width: 360, height: 360)
+                        .frame(width: 380, height: 380)
                         .blur(radius: 70)
 
                     Circle()
-                        .fill(Color.brightBlue.opacity(0.20))
-                        .frame(width: 240, height: 240)
+                        .fill(Color.brightBlue.opacity(0.22))
+                        .frame(width: 250, height: 250)
                         .blur(radius: 35)
                 }
+                .padding(100)
+                .drawingGroup()
+                .padding(-100)
                 .allowsHitTesting(false)
 
                 Button {
@@ -593,23 +596,23 @@ struct ContentView: View {
                                 .interpolation(.high)
                                 .antialiased(true)
                                 .aspectRatio(contentMode: .fit)
-                                .frame(width: 250, height: 250)
-                                .clipShape(RoundedRectangle(cornerRadius: 58))
+                                .frame(width: 270, height: 270)
+                                .clipShape(RoundedRectangle(cornerRadius: 62))
                         } else {
-                            RoundedRectangle(cornerRadius: 58)
+                            RoundedRectangle(cornerRadius: 62)
                                 .fill(LinearGradient(colors: [.darkBlue, .brightBlue], startPoint: .topLeading, endPoint: .bottomTrailing))
-                                .frame(width: 250, height: 250)
+                                .frame(width: 270, height: 270)
                         }
                     }
                     .overlay(
-                        RoundedRectangle(cornerRadius: 58)
+                        RoundedRectangle(cornerRadius: 62)
                             .stroke(Color.brightBlue.opacity(isHoveringWelcomeIcon ? 0.80 : 0.22), lineWidth: isHoveringWelcomeIcon ? 2.5 : 1)
                     )
                     .shadow(
                         color: isHoveringWelcomeIcon ? Color.brightBlue.opacity(0.40) : .black.opacity(0.45),
-                        radius: isHoveringWelcomeIcon ? 32 : 26,
+                        radius: isHoveringWelcomeIcon ? 32 : 28,
                         x: 0,
-                        y: 14
+                        y: 16
                     )
                     .scaleEffect(isHoveringWelcomeIcon ? 1.025 : 1.0)
                     .animation(.spring(response: 0.3, dampingFraction: 0.6), value: isHoveringWelcomeIcon)
@@ -621,20 +624,34 @@ struct ContentView: View {
                 }
                 .help(String(localized: "Open 2D Photo / Video...") + " (⌘O)")
             }
+            .padding(.top, 16)
 
-            VStack(spacing: 24) {
-                Text("AI 2D-to-3D Photo & Video Spatial Conversion Studio")
+            VStack(spacing: 30) {
+                Text(LocalizedStringKey("AI 2D-to-3D Photo & Video Spatial Conversion Studio"))
                     .font(.system(size: 18, weight: .semibold, design: .rounded))
                     .foregroundStyle(
                         LinearGradient(colors: [.white, .white.opacity(0.86)], startPoint: .top, endPoint: .bottom)
                     )
+                    .multilineTextAlignment(.center)
+                    .shadow(color: .black.opacity(0.82), radius: 10, x: 0, y: 2)
                     .padding(.horizontal, 28)
                     .padding(.vertical, 10)
                     .background(
                         Capsule()
-                            .fill(Color.black.opacity(0.42))
+                            .fill(
+                                LinearGradient(
+                                    colors: [
+                                        Color.black.opacity(0.28),
+                                        Color.black.opacity(0.54),
+                                        Color.black.opacity(0.28)
+                                    ],
+                                    startPoint: .leading,
+                                    endPoint: .trailing
+                                )
+                            )
                             .overlay(Capsule().stroke(Color.brightBlue.opacity(0.28), lineWidth: 0.8))
                     )
+                    .padding(.horizontal, 40)
 
                 HStack(alignment: .top, spacing: 0) {
                     welcomeStepItem(icon: "folder.badge.plus", title: "Open Media / Folder", desc: "2D Photos & 2D Videos", color: .brightBlue)
@@ -645,38 +662,41 @@ struct ContentView: View {
                     chevronSpacer
                     welcomeStepItem(icon: "square.and.arrow.up.fill", title: "Spatial & Batch", desc: "MV-HEVC, SBS & Batch Queue", color: .brightTeal)
                 }
-                .padding(.vertical, 24)
-                .padding(.horizontal, 22)
+                .padding(.vertical, 26)
+                .padding(.horizontal, 24)
                 .background(
                     ZStack {
-                        RoundedRectangle(cornerRadius: 22).fill(.ultraThinMaterial).opacity(0.86)
-                        RoundedRectangle(cornerRadius: 22).fill(Color.black.opacity(0.26))
-                        RoundedRectangle(cornerRadius: 22).stroke(
+                        RoundedRectangle(cornerRadius: 24).fill(.ultraThinMaterial).opacity(0.86)
+                        RoundedRectangle(cornerRadius: 24).fill(Color.black.opacity(0.28))
+                        RoundedRectangle(cornerRadius: 24).stroke(
                             LinearGradient(
-                                colors: [.white.opacity(0.28), Color.brightBlue.opacity(0.35), .white.opacity(0.10), Color.brightBlue.opacity(0.40)],
+                                colors: [.white.opacity(0.32), Color.brightBlue.opacity(0.36), .white.opacity(0.10), Color.brightBlue.opacity(0.42)],
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
                             ),
-                            lineWidth: 1.4
+                            lineWidth: 1.5
                         )
                     }
                 )
-                .shadow(color: .black.opacity(0.36), radius: 28, x: 0, y: 18)
+                .shadow(color: .black.opacity(0.36), radius: 30, x: 0, y: 20)
             }
-            .padding(.horizontal, 36)
+            .padding(.horizontal, 40)
 
             VStack(spacing: 6) {
                 Text(LocalizedStringKey("Drop 2D photos, videos, or a folder to convert into stereoscopic 3D & Spatial Media"))
                     .appSystemFont(size: 12, weight: .medium)
-                    .foregroundColor(.white.opacity(0.86))
+                    .foregroundColor(.white.opacity(0.88))
+                    .shadow(color: .black.opacity(0.80), radius: 6, x: 0, y: 1)
 
                 VStack(spacing: 2) {
                     Text(verbatim: "Input: JPG, PNG, HEIC, TIFF, WebP, AVIF, JXL, MP4, MOV, M4V")
                         .font(.system(size: 11, weight: .medium, design: .monospaced))
-                        .foregroundColor(.white.opacity(0.64))
+                        .foregroundColor(.white.opacity(0.68))
+                        .shadow(color: .black.opacity(0.80), radius: 6, x: 0, y: 1)
                     Text(verbatim: "Output: Spatial Photo (HEIC), Spatial Video (MV-HEVC), SBS & Anaglyph")
                         .font(.system(size: 11, weight: .medium, design: .monospaced))
-                        .foregroundColor(.brightBlue.opacity(0.78))
+                        .foregroundColor(.brightBlue.opacity(0.82))
+                        .shadow(color: .black.opacity(0.80), radius: 6, x: 0, y: 1)
                 }
 
                 HStack(spacing: 8) {
@@ -685,44 +705,178 @@ struct ContentView: View {
                         .font(.system(size: 11.5, weight: .bold, design: .monospaced))
                         .foregroundColor(.white.opacity(0.68))
                         .kerning(1.0)
+                        .shadow(color: .black.opacity(0.80), radius: 6, x: 0, y: 1)
                 }
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(
+        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
+        .background(opticalReticleBackground.ignoresSafeArea())
+        .clipped()
+    }
+
+    /// ViewStereo の HeroBackground と世界観を統一した Cobalt Blue 光学レチクル＆深度パースグリッド背景
+    private var opticalReticleBackground: some View {
+        ZStack {
+            // 漆黒〜ディープコバルトの空間ベース
             RadialGradient(
-                colors: [Color(red: 0.07, green: 0.11, blue: 0.18), Color(red: 0.05, green: 0.055, blue: 0.07)],
-                center: .center,
-                startRadius: 40,
-                endRadius: 680
+                colors: [
+                    Color(red: 0.06, green: 0.11, blue: 0.19),
+                    Color(red: 0.035, green: 0.045, blue: 0.075),
+                    Color(red: 0.02, green: 0.024, blue: 0.035)
+                ],
+                center: UnitPoint(x: 0.5, y: 0.42),
+                startRadius: 30,
+                endRadius: 760
             )
-        )
+
+            Canvas { context, size in
+                let w = size.width
+                let h = size.height
+                let cx = w * 0.5
+                let horizonY = h * 0.52
+
+                let cobalt = Color(red: 0.28, green: 0.62, blue: 1.0)
+                let cyan = Color(red: 0.20, green: 0.85, blue: 0.96)
+
+                // 1. 深度パース床面グリッド（下部領域・消失点へ収束）
+                let floorTop = h * 0.66
+                let floorBottom = h + 20
+                let vanishY = h * 0.34
+                let rayCount = 16
+                for i in -rayCount...rayCount {
+                    let t = Double(i) / Double(rayCount)
+                    let bottomX = cx + t * w * 1.15
+                    let topRatio = (floorTop - vanishY) / max(1, floorBottom - vanishY)
+                    let topX = cx + (bottomX - cx) * topRatio
+                    var ray = Path()
+                    ray.move(to: CGPoint(x: topX, y: floorTop))
+                    ray.addLine(to: CGPoint(x: bottomX, y: floorBottom))
+                    let distFade = max(0.0, 1.0 - abs(t) * 0.72)
+                    context.stroke(ray, with: .color(cobalt.opacity(0.11 * distFade)), lineWidth: 0.8)
+                }
+
+                let depthRows = 8
+                for r in 0...depthRows {
+                    let frac = pow(Double(r) / Double(depthRows), 1.65)
+                    let y = floorTop + (floorBottom - floorTop) * frac
+                    var row = Path()
+                    row.move(to: CGPoint(x: 0, y: y))
+                    row.addLine(to: CGPoint(x: w, y: y))
+                    context.stroke(row, with: .color(cobalt.opacity(0.05 + 0.09 * frac)), lineWidth: 0.75)
+                }
+
+                // 2. 光学レチクル・外周ステレオフレーム＆四隅コーナーブラケット
+                let frameW = min(w * 0.74, 980.0)
+                let frameH = min(h * 0.68, 560.0)
+                let fx = cx - frameW * 0.5
+                let fy = horizonY - frameH * 0.5
+                let frameRect = CGRect(x: fx, y: fy, width: frameW, height: frameH)
+
+                // 2D→3D デュアル視差オフセット輪郭（左＝シアン系・右＝コバルト系）
+                let parallaxShift: CGFloat = 10.0
+                let leftFrame = Path(roundedRect: frameRect.offsetBy(dx: -parallaxShift, dy: 0), cornerRadius: 12)
+                let rightFrame = Path(roundedRect: frameRect.offsetBy(dx: parallaxShift, dy: 0), cornerRadius: 12)
+                context.stroke(leftFrame, with: .color(cyan.opacity(0.08)), lineWidth: 0.9)
+                context.stroke(rightFrame, with: .color(cobalt.opacity(0.10)), lineWidth: 0.9)
+
+                // 水平・垂直ヘアライン照準線
+                var hLine = Path()
+                hLine.move(to: CGPoint(x: fx - 38, y: horizonY))
+                hLine.addLine(to: CGPoint(x: fx + frameW + 38, y: horizonY))
+                context.stroke(hLine, with: .color(cobalt.opacity(0.16)), lineWidth: 0.8)
+
+                for vOffset in [-frameW * 0.25, 0.0, frameW * 0.25] {
+                    var vLine = Path()
+                    vLine.move(to: CGPoint(x: cx + vOffset, y: fy - 24))
+                    vLine.addLine(to: CGPoint(x: cx + vOffset, y: fy + frameH + 24))
+                    let alpha = vOffset == 0 ? 0.14 : 0.10
+                    context.stroke(vLine, with: .color(cobalt.opacity(alpha)), lineWidth: 0.75)
+                }
+
+                // 四隅の精密光学コーナーブラケット（HeroBackground 準拠のクロス型）
+                let bracketLen: CGFloat = 24
+                let bracketPad: CGFloat = 18
+                let corners: [(CGPoint, CGFloat, CGFloat)] = [
+                    (CGPoint(x: fx - bracketPad, y: fy - bracketPad), 1, 1),
+                    (CGPoint(x: fx + frameW + bracketPad, y: fy - bracketPad), -1, 1),
+                    (CGPoint(x: fx - bracketPad, y: fy + frameH + bracketPad), 1, -1),
+                    (CGPoint(x: fx + frameW + bracketPad, y: fy + frameH + bracketPad), -1, -1)
+                ]
+                for (pt, dx, dy) in corners {
+                    var b = Path()
+                    b.move(to: CGPoint(x: pt.x - dx * 6, y: pt.y))
+                    b.addLine(to: CGPoint(x: pt.x + dx * bracketLen, y: pt.y))
+                    b.move(to: CGPoint(x: pt.x, y: pt.y - dy * 6))
+                    b.addLine(to: CGPoint(x: pt.x, y: pt.y + dy * bracketLen))
+                    context.stroke(b, with: .color(cyan.opacity(0.36)), lineWidth: 1.15)
+                }
+
+                // 水平光学スケール目盛り（左右マージン）
+                for tick in stride(from: -6, through: 6, by: 1) {
+                    let tx = cx + CGFloat(tick) * (frameW / 14.0)
+                    let tickH: CGFloat = (tick % 3 == 0) ? 7 : 3.5
+                    var tPath = Path()
+                    tPath.move(to: CGPoint(x: tx, y: horizonY - tickH))
+                    tPath.addLine(to: CGPoint(x: tx, y: horizonY + tickH))
+                    context.stroke(tPath, with: .color(cyan.opacity(tick % 3 == 0 ? 0.22 : 0.12)), lineWidth: 0.8)
+                }
+            }
+
+            // 前景コントラスト保護用の暗部ビネット
+            LinearGradient(
+                colors: [
+                    Color.black.opacity(0.28),
+                    Color.black.opacity(0.18),
+                    Color.black.opacity(0.46)
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+        }
+        .allowsHitTesting(false)
     }
 
     private func welcomeStepItem(icon: String, title: String, desc: String, color: Color) -> some View {
-        VStack(spacing: 8) {
-            Image(systemName: icon)
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundColor(color)
-                .frame(width: 42, height: 42)
-                .background(color.opacity(0.15), in: RoundedRectangle(cornerRadius: 11))
-                .overlay(RoundedRectangle(cornerRadius: 11).stroke(color.opacity(0.40), lineWidth: 1))
-            Text(title)
-                .appSystemFont(size: 12, weight: .bold)
-                .foregroundColor(.white)
-            Text(desc)
-                .appSystemFont(size: 10.5)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
+        VStack(spacing: 14) {
+            ZStack {
+                Circle()
+                    .fill(color.opacity(0.16))
+                    .frame(width: 52, height: 52)
+                    .overlay(
+                        Circle()
+                            .stroke(color.opacity(0.38), lineWidth: 1)
+                    )
+
+                Image(systemName: icon)
+                    .font(.system(size: 23, weight: .medium))
+                    .foregroundColor(color)
+                    .shadow(color: color.opacity(0.32), radius: 8, x: 0, y: 4)
+            }
+
+            VStack(spacing: 6) {
+                Text(LocalizedStringKey(title))
+                    .font(.system(size: 13.5, weight: .bold, design: .rounded))
+                    .foregroundColor(.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.9)
+
+                Text(LocalizedStringKey(desc))
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundColor(.white.opacity(0.72))
+                    .multilineTextAlignment(.center)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.88)
+                    .frame(height: 20)
+            }
         }
-        .frame(maxWidth: .infinity)
+        .frame(width: 162)
     }
 
     private var chevronSpacer: some View {
         Image(systemName: "chevron.right")
             .font(.system(size: 11, weight: .bold))
             .foregroundColor(.white.opacity(0.28))
-            .padding(.top, 14)
+            .padding(.top, 20)
             .padding(.horizontal, 6)
     }
 

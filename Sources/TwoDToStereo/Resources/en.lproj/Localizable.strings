@@ -783,3 +783,11 @@
 "Video AutoLevel CLAHE Still Only Tooltip" = "Still photo only (disabled in video mode to prevent per-frame histogram exposure pumping)";
 "Video Deblur Playback Note" = "Applied during paused/seek preview, video export, and batch conversion (automatically skipped during live playback to preserve frame rate).";
 "Video Colorization Temporal Hint" = "Colorizes monochrome video into 3D with Motion-Adaptive Temporal Chroma EMA to suppress color flicker while preventing motion ghosting.";
+"AI 2D-to-3D Photo & Video Spatial Conversion Studio" = "AI 2D-to-3D Photo & Video Spatial Conversion Studio";
+"Open Media / Folder" = "Open Media / Folder";
+"2D Photos & 2D Videos" = "2D Photos & 2D Videos";
+"AI Depth & DIBR" = "AI Depth & DIBR";
+"9 Engines & LaMa Clean-Plate" = "9 Engines & LaMa Clean-Plate";
+"Tone, Deblur & AI Color" = "Tone, Deblur & AI Color";
+"Spatial & Batch" = "Spatial & Batch";
+"MV-HEVC, SBS & Batch Queue" = "MV-HEVC, SBS & Batch Queue";

@@ -287,13 +287,19 @@ final class TwoDToStereoCoreTests: XCTestCase {
         XCTAssertEqual(r1?.depthEngineRaw, StudioDepthEngine.depthAnythingV2Small.rawValue)
     }
 
-    // MARK: - 8. Regression: Initial Launch & New Session (resetToInitialState) Clears Folder, Browser & Telemetry
+    // MARK: - 8. Regression: Initial Launch & New Session (resetToInitialState) Clears Folder, Browser, Inspector & Telemetry
 
     @MainActor
     func testResetToInitialStateClearsSelectionAndTelemetry() throws {
         let vm = TwoDToStereoViewModel()
-        // 初回未ロード時はファイルブラウザが閉じたクリーンなウェルカム状態
+        vm.useBundledCoreMLForRestoration = false
+        vm.useLaMaCleanPlate = false
+        vm.photoDepthEstimatorOverride = { _, _, _ in
+            ([Float](repeating: 0.5, count: 16 * 16), 16, 16, "MockDepth", 1.0)
+        }
+        // 初回未ロード時はファイルブラウザ・ツールパレット両方閉じた全面ウェルカム状態
         XCTAssertFalse(vm.isShowingFileBrowser)
+        XCTAssertFalse(vm.isShowingInspector)
         XCTAssertNil(vm.workspaceRootFolder)
         XCTAssertFalse(vm.hasReadyDepthForExport)
 
@@ -304,7 +310,26 @@ final class TwoDToStereoCoreTests: XCTestCase {
         let rgb = [UInt8](repeating: 120, count: 32 * 32 * 3)
         XCTAssertTrue(StereoImageIO.saveRGB(rgb, width: 32, height: 32, to: sample, type: .png))
 
-        // フォルダを開くと自動でファイルブラウザが開く
+        // 空フォルダを開いた場合はファイルブラウザのみ自動で開き、ツールパレットは閉じたまま
+        let emptyDir = tmp.appendingPathComponent("empty", isDirectory: true)
+        try FileManager.default.createDirectory(at: emptyDir, withIntermediateDirectories: true)
+        vm.setWorkspaceRootFolder(emptyDir)
+        XCTAssertTrue(vm.isShowingFileBrowser)
+        XCTAssertFalse(vm.isShowingInspector)
+
+        // 単体メディアを開くとツールパレットが自動で開く
+        vm.resetToInitialState()
+        XCTAssertFalse(vm.isShowingFileBrowser)
+        XCTAssertFalse(vm.isShowingInspector)
+        vm.openMediaURL(sample)
+        XCTAssertTrue(vm.isShowingInspector)
+        XCTAssertFalse(vm.isShowingFileBrowser)
+
+        // 手動でツールパレットを閉じた状態も尊重される
+        vm.isShowingInspector = false
+        XCTAssertFalse(vm.isShowingInspector)
+
+        // メディア入りフォルダを開くと自動でファイルブラウザが開く
         vm.setWorkspaceRootFolder(tmp)
         XCTAssertTrue(vm.isShowingFileBrowser)
         XCTAssertNotNil(vm.workspaceRootFolder)
@@ -322,12 +347,14 @@ final class TwoDToStereoCoreTests: XCTestCase {
         vm.farParallaxPercent = 2.2
         vm.isComparingBefore = true
         vm.hasDepthData = true
+        vm.isShowingInspector = true
 
-        // 新規（⌘N）でメディア・フォルダ・ファイルブラウザ・深度状態をすべてクリア
+        // 新規（⌘N）でメディア・フォルダ・ファイルブラウザ・ツールパレット・深度状態をすべてクリア
         vm.resetToInitialState()
 
         XCTAssertNil(vm.workspaceRootFolder)
         XCTAssertFalse(vm.isShowingFileBrowser)
+        XCTAssertFalse(vm.isShowingInspector)
         XCTAssertTrue(vm.browserNodes.isEmpty)
         XCTAssertTrue(vm.flatMediaNodes.isEmpty)
         XCTAssertTrue(vm.resolvedBatchTargetItems.isEmpty)
