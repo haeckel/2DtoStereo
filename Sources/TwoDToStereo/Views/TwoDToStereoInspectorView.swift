@@ -114,11 +114,11 @@ struct TwoDToStereoInspectorView: View {
         }
     }
 
-    // MARK: - 3-Tab Bar (Cobalt Blue / Pink-Magenta / Teal-Green)
+    // MARK: - 3-Tab Bar (Cobalt Blue / Pink-Magenta / Teal-Green, Native Tooltip)
 
     private func inspectorTabBar(contentWidth: CGFloat) -> some View {
         HStack(spacing: 6) {
-            InspectorTabButton(
+            TwoDToStereoTabButton(
                 titleKey: "tab_2d3d_short",
                 icon: "cube.transparent.fill",
                 darkColor: .darkBlue,
@@ -129,7 +129,7 @@ struct TwoDToStereoInspectorView: View {
                 withAnimation(.easeInOut(duration: 0.16)) { vm.selectedInspectorTab = .convert2D3D }
             }
 
-            InspectorTabButton(
+            TwoDToStereoTabButton(
                 titleKey: "tab_restore_color_short",
                 icon: "sparkles",
                 darkColor: .motionPink,
@@ -140,7 +140,7 @@ struct TwoDToStereoInspectorView: View {
                 withAnimation(.easeInOut(duration: 0.16)) { vm.selectedInspectorTab = .restoreColor }
             }
 
-            InspectorTabButton(
+            TwoDToStereoTabButton(
                 titleKey: "tab_export_short",
                 icon: "square.and.arrow.up.fill",
                 darkColor: .videoTeal,
@@ -734,11 +734,17 @@ struct TwoDToStereoInspectorView: View {
                                     .buttonStyle(StereoTintedButtonStyle(accent: .palestineRed, fullWidth: true))
                                 } else {
                                     let count = vm.resolvedBatchTargetItems.count
+                                    let hasSelection = !vm.selectedNodeIDs.isEmpty
+                                    let batchLabel = hasSelection
+                                        ? String(format: String(localized: "Batch Selected (%lld)"), count)
+                                        : String(format: String(localized: "Batch Folder (%lld)"), count)
                                     Button {
                                         vm.startUnifiedBatchExport()
                                     } label: {
-                                        Label("Batch 2D→3D (\(count))", systemImage: "cube.transparent.fill")
+                                        Label(batchLabel, systemImage: "cube.transparent.fill")
                                             .appSystemFont(size: 11.5, weight: .bold)
+                                            .lineLimit(1)
+                                            .minimumScaleFactor(0.82)
                                             .frame(maxWidth: .infinity)
                                             .padding(.vertical, 6)
                                     }
@@ -770,7 +776,7 @@ struct TwoDToStereoInspectorView: View {
                                 )
                             }
 
-                            // 16-bit 深度 & RGB+D 書き出し
+                            // 16-bit 深度 & RGB+D 書き出し（写真・動画現在フレーム両対応）
                             HStack(spacing: 6) {
                                 Button {
                                     vm.exportDepth16PNG()
@@ -781,7 +787,10 @@ struct TwoDToStereoInspectorView: View {
                                         .padding(.vertical, 3)
                                 }
                                 .buttonStyle(.bordered)
-                                .disabled(!vm.hasLoadedMedia)
+                                .disabled(!vm.hasReadyDepthForExport)
+                                .help(vm.isVideoLoaded
+                                      ? String(localized: "Export Current Video Frame 16-bit Depth Tooltip")
+                                      : String(localized: "Export 16-bit Depth Map"))
 
                                 Button {
                                     vm.exportRGBDPNG()
@@ -792,14 +801,17 @@ struct TwoDToStereoInspectorView: View {
                                         .padding(.vertical, 3)
                                 }
                                 .buttonStyle(.bordered)
-                                .disabled(!vm.hasLoadedMedia)
+                                .disabled(!vm.hasReadyDepthForExport)
+                                .help(vm.isVideoLoaded
+                                      ? String(localized: "Export Current Video Frame 16-bit RGB+D Tooltip")
+                                      : String(localized: "Export 16-bit RGB+D PNG"))
                             }
                         }
                     }
                 }
             }
 
-            // Send to Studio セクション
+            // Send to Studio セクション（写真・動画現在フレーム両対応）
             InspectorAccordionSection(
                 title: "SEND TO STUDIO (RGB+D)",
                 accentColor: .brightBlue,
@@ -818,7 +830,10 @@ struct TwoDToStereoInspectorView: View {
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(StereoTintedButtonStyle(accent: .brightBlue, compact: true, fullWidth: true))
-                        .disabled(!vm.hasLoadedMedia)
+                        .disabled(!vm.hasReadyDepthForExport)
+                        .help(vm.isVideoLoaded
+                              ? String(format: String(localized: "Send Current Video Frame to %@ (RGB+D)"), target.displayName)
+                              : String(format: String(localized: "Send to %@ (RGB+D)"), target.displayName))
                     }
                 }
             }
@@ -885,5 +900,74 @@ struct TwoDToStereoInspectorView: View {
             }
             .tint(tint)
         }
+    }
+}
+
+/// 2DtoStereo 専用インスペクタータブボタン（標準 macOS ツールチップ `.help` を使用し枠下端との重なりを解消）
+private struct TwoDToStereoTabButton: View {
+    let titleKey: String
+    let icon: String
+    let darkColor: Color
+    let brightColor: Color
+    let shortcut: String
+    let isSelected: Bool
+    let action: () -> Void
+
+    @State private var isHovered = false
+
+    private var tooltipText: String {
+        let localized = NSLocalizedString(titleKey, bundle: Bundle.safeTwoDToStereoModule ?? .main, comment: "")
+        return "\(localized) (\(shortcut))"
+    }
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 4) {
+                Image(systemName: icon)
+                    .appSystemFont(size: 16, weight: .bold)
+                    .foregroundColor(isSelected ? .white : brightColor.opacity(0.9))
+                    .frame(height: 18)
+
+                Text(LocalizedStringKey(titleKey))
+                    .appSystemFont(size: 11.5, weight: .bold)
+                    .foregroundColor(isSelected ? .white : .primary.opacity(0.88))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+            }
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .padding(.vertical, 4)
+            .padding(.horizontal, 3)
+            .background {
+                if isSelected {
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(
+                            LinearGradient(
+                                colors: [darkColor, brightColor],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                        .shadow(color: brightColor.opacity(0.45), radius: 5, x: 0, y: 2)
+                } else {
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(Color.white.opacity(isHovered ? 0.11 : 0.05))
+                }
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: 8)
+                    .stroke(
+                        isSelected ? brightColor : Color.white.opacity(isHovered ? 0.25 : 0.12),
+                        lineWidth: isSelected ? 1.5 : 1.0
+                    )
+            }
+        }
+        .buttonStyle(.plain)
+        .scaleEffect(isHovered ? 1.02 : 1.0)
+        .animation(.spring(response: 0.2, dampingFraction: 0.7), value: isHovered)
+        .animation(.spring(response: 0.25, dampingFraction: 0.75), value: isSelected)
+        .onHover { hovering in
+            isHovered = hovering
+        }
+        .help(tooltipText)
     }
 }

@@ -24,12 +24,13 @@ final class TwoDToStereoViewModel: ObservableObject {
     @Published var browserSearchText: String = ""
     @Published var browserFilterKind: MediaItemKind? = nil
     @Published var browserViewMode: WorkspaceBrowserViewMode = .compactList
-    @Published var isShowingFileBrowser: Bool = true
+    @Published var isShowingFileBrowser: Bool = false
     @Published var isShowingInspector: Bool = true
     @Published var fileBrowserWidth: CGFloat = 260
     @Published var selectedInspectorTab: TwoDToStereoInspectorTab = .convert2D3D
     @Published var lastDepthInferenceMs: Double = 0.0
     @Published var hasUnsavedFolderSettings: Bool = false
+    @Published var hasDepthData: Bool = false
 
     // MARK: - Current Loaded Media & Preview
 
@@ -241,6 +242,10 @@ final class TwoDToStereoViewModel: ObservableObject {
         currentMediaURL != nil
     }
 
+    var hasReadyDepthForExport: Bool {
+        hasLoadedMedia && hasDepthData && !isProcessing && !isExportingVideo && !isBatchRunning
+    }
+
     var shouldShowMissingDepthModelBanner: Bool {
         !TwoDToStereoDepthSynthesizer.shared.hasAnyCoreMLDepthModel
     }
@@ -334,6 +339,7 @@ final class TwoDToStereoViewModel: ObservableObject {
         self.cachedDisparity = out.disparityMap
         self.cachedDepthW = out.depthW
         self.cachedDepthH = out.depthH
+        self.hasDepthData = !out.disparityMap.isEmpty && out.depthW > 0 && out.depthH > 0
         self.cachedFocusRatio = out.focusRatio
         self.lastImageWidth = out.naturalWidth
         self.lastImageHeight = out.naturalHeight
@@ -408,6 +414,7 @@ final class TwoDToStereoViewModel: ObservableObject {
         let std = folderURL.standardizedFileURL
         saveWorkspaceFolderSettings(silent: true)
         workspaceRootFolder = std
+        isShowingFileBrowser = true
         TwoDToStereoSettings.shared.recordRecentWorkspaceFolder(std)
         folderSettingsDoc = TwoDToStereoLibraryManager.shared.loadFolderSettings(for: std)
         itemStatuses.removeAll()
@@ -450,13 +457,31 @@ final class TwoDToStereoViewModel: ObservableObject {
     }
 
     func resetToInitialState() {
+        saveWorkspaceFolderSettings(silent: true)
         activePhotoLoadGeneration += 1
         stopVideoPlayback()
+        videoCoordinator.teardownSession(releaseModel: TwoDToStereoSettings.shared.releaseAIModelsAfterGeneration)
         photoResynthTask?.cancel()
+        photoResynthTask = nil
         photoPostTask?.cancel()
+        photoPostTask = nil
+        thumbnailTask?.cancel()
+        thumbnailTask = nil
         isProcessing = false
         processingMessage = ""
         processingProgress = 0.0
+        workspaceRootFolder = nil
+        browserNodes.removeAll()
+        flatMediaNodes.removeAll()
+        itemStatuses.removeAll()
+        thumbnails.removeAll()
+        folderSettingsDoc = WorkspaceFolderSettingsDocument()
+        browserSearchText = ""
+        browserFilterKind = nil
+        batchProgress = nil
+        lastBatchSummary = nil
+        hasUnsavedFolderSettings = false
+        isShowingFileBrowser = false
         currentMediaURL = nil
         currentSourceName = ""
         activeItemID = nil
@@ -480,6 +505,7 @@ final class TwoDToStereoViewModel: ObservableObject {
         cachedDisparity = nil
         cachedDepthW = 0
         cachedDepthH = 0
+        hasDepthData = false
         cachedDisparitySamples.removeAll()
         cachedSynthLeftRGB = nil
         cachedSynthRightRGB = nil
@@ -515,6 +541,10 @@ final class TwoDToStereoViewModel: ObservableObject {
             return
         }
         errorMessage = nil
+        hasDepthData = false
+        cachedDisparity = nil
+        cachedDepthW = 0
+        cachedDepthH = 0
         currentMediaURL = std
         currentSourceName = std.lastPathComponent
         activeItemID = std.path
@@ -675,6 +705,7 @@ final class TwoDToStereoViewModel: ObservableObject {
                 self.cachedDisparity = res.disp
                 self.cachedDepthW = res.dw
                 self.cachedDepthH = res.dh
+                self.hasDepthData = !res.disp.isEmpty && res.dw > 0 && res.dh > 0
                 self.cachedFocusRatio = res.focusRatio
                 self.cachedDisparitySamples = res.samples
                 self.cachedSynthLeftRGB = res.synthL

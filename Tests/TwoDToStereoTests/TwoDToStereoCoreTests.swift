@@ -287,15 +287,33 @@ final class TwoDToStereoCoreTests: XCTestCase {
         XCTAssertEqual(r1?.depthEngineRaw, StudioDepthEngine.depthAnythingV2Small.rawValue)
     }
 
-    // MARK: - 8. Regression: New Session (resetToInitialState) Clears Selection & Telemetry
+    // MARK: - 8. Regression: Initial Launch & New Session (resetToInitialState) Clears Folder, Browser & Telemetry
 
     @MainActor
-    func testResetToInitialStateClearsSelectionAndTelemetry() {
+    func testResetToInitialStateClearsSelectionAndTelemetry() throws {
         let vm = TwoDToStereoViewModel()
-        vm.currentMediaURL = URL(fileURLWithPath: "/tmp/sample.jpg")
-        vm.currentSourceName = "sample.jpg"
-        vm.activeItemID = "/tmp/sample.jpg"
-        vm.selectedNodeIDs = ["/tmp/sample.jpg"]
+        // 初回未ロード時はファイルブラウザが閉じたクリーンなウェルカム状態
+        XCTAssertFalse(vm.isShowingFileBrowser)
+        XCTAssertNil(vm.workspaceRootFolder)
+        XCTAssertFalse(vm.hasReadyDepthForExport)
+
+        let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("T2SReset_\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: tmp, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tmp) }
+        let sample = tmp.appendingPathComponent("sample.png")
+        let rgb = [UInt8](repeating: 120, count: 32 * 32 * 3)
+        XCTAssertTrue(StereoImageIO.saveRGB(rgb, width: 32, height: 32, to: sample, type: .png))
+
+        // フォルダを開くと自動でファイルブラウザが開く
+        vm.setWorkspaceRootFolder(tmp)
+        XCTAssertTrue(vm.isShowingFileBrowser)
+        XCTAssertNotNil(vm.workspaceRootFolder)
+        XCTAssertEqual(vm.flatMediaNodes.count, 1)
+
+        vm.currentMediaURL = sample
+        vm.currentSourceName = "sample.png"
+        vm.activeItemID = sample.path
+        vm.selectedNodeIDs = [sample.path]
         vm.lastImageWidth = 4032
         vm.lastImageHeight = 3024
         vm.lastDepthInferenceMs = 9889.0
@@ -303,9 +321,16 @@ final class TwoDToStereoCoreTests: XCTestCase {
         vm.nearParallaxPercent = -0.8
         vm.farParallaxPercent = 2.2
         vm.isComparingBefore = true
+        vm.hasDepthData = true
 
+        // 新規（⌘N）でメディア・フォルダ・ファイルブラウザ・深度状態をすべてクリア
         vm.resetToInitialState()
 
+        XCTAssertNil(vm.workspaceRootFolder)
+        XCTAssertFalse(vm.isShowingFileBrowser)
+        XCTAssertTrue(vm.browserNodes.isEmpty)
+        XCTAssertTrue(vm.flatMediaNodes.isEmpty)
+        XCTAssertTrue(vm.resolvedBatchTargetItems.isEmpty)
         XCTAssertNil(vm.currentMediaURL)
         XCTAssertNil(vm.activeItemID)
         XCTAssertTrue(vm.selectedNodeIDs.isEmpty)
@@ -316,5 +341,7 @@ final class TwoDToStereoCoreTests: XCTestCase {
         XCTAssertEqual(vm.nearParallaxPercent, 0.0)
         XCTAssertEqual(vm.farParallaxPercent, 0.0)
         XCTAssertFalse(vm.isComparingBefore)
+        XCTAssertFalse(vm.hasDepthData)
+        XCTAssertFalse(vm.hasReadyDepthForExport)
     }
 }

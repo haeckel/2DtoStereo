@@ -445,7 +445,7 @@
 "Open 2 Selected as L/R Pair" = "選択2枚を L/R ペアで開く";
 "Batch Process Selection" = "選択項目をバッチ処理";
 "Batch Folder (%lld)" = "フォルダ全件を一括書出 (%lld件)";
-"Batch Selected (%lld)" = "選択項目を一括書出 (%lld件)";
+"Batch Selected (%lld)" = "選択を一括書出 (%lld件)";
 "Include Subfolders (Recursive)" = "サブフォルダを再帰的に含める";
 "Batch Process Selection / Folder" = "選択項目 / フォルダを一括書出";
 "No stereo images found in selection." = "選択範囲に対象のステレオ画像が見つかりませんでした。";
@@ -782,3 +782,7 @@
 "Open Folder" = "フォルダを開く";
 "Previous Image" = "前のアイテム";
 "Next Image" = "次のアイテム";
+"Export Current Video Frame 16-bit Depth Tooltip" = "現在の動画フレームの 16-bit 深度マップ (PNG) を書き出し";
+"Export Current Video Frame 16-bit RGB+D Tooltip" = "現在の動画フレームの 16-bit RGB+D (PNG) を書き出し";
+"Send to %@ (RGB+D)" = "%@ へ 16-bit RGB+D パッケージを送信";
+"Send Current Video Frame to %@ (RGB+D)" = "現在の動画フレームを %@ へ 16-bit RGB+D 送信";
