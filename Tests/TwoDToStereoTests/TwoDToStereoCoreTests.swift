@@ -344,4 +344,94 @@ final class TwoDToStereoCoreTests: XCTestCase {
         XCTAssertFalse(vm.hasDepthData)
         XCTAssertFalse(vm.hasReadyDepthForExport)
     }
+
+    // MARK: - 9. Step 2: 3-Stage Cache Boundaries, Monocular-First Pipeline & Negative Invert Invalidation
+
+    @MainActor
+    func testMonocularPipelineStageBoundariesAndNegativeInvertInvalidation() async throws {
+        let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("T2SStage_\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: tmp, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tmp) }
+
+        let imgURL = tmp.appendingPathComponent("mono_test.png")
+        let w = 64, h = 64
+        var rgb = [UInt8](repeating: 0, count: w * h * 3)
+        for y in 0..<h {
+            for x in 0..<w {
+                let p = (y * w + x) * 3
+                let v = UInt8(60 + ((x + y) % 80))
+                rgb[p] = v
+                rgb[p + 1] = v
+                rgb[p + 2] = v
+            }
+        }
+        XCTAssertTrue(StereoImageIO.saveRGB(rgb, width: w, height: h, to: imgURL, type: .png))
+
+        final class CapturedInputs: @unchecked Sendable {
+            private let lock = NSLock()
+            var firstPixelRValues: [UInt8] = []
+            func append(_ v: UInt8) {
+                lock.lock(); firstPixelRValues.append(v); lock.unlock()
+            }
+        }
+        let captured = CapturedInputs()
+
+        let vm = TwoDToStereoViewModel()
+        vm.useBundledCoreMLForRestoration = false
+        vm.useLaMaCleanPlate = false
+        vm.photoDepthEstimatorOverride = { inputRGB, iw, ih in
+            captured.append(inputRGB[0])
+            let disp = [Float](repeating: 0.5, count: 16 * 16)
+            return (disp, 16, 16, "MockDepth", 1.0)
+        }
+
+        vm.currentMediaURL = imgURL
+        vm.loadPhoto(url: imgURL, resetRecipe: false)
+        for _ in 0..<60 where vm.depthInferenceExecutionCount < 1 {
+            try await Task.sleep(nanoseconds: 25_000_000)
+        }
+        XCTAssertEqual(vm.depthInferenceExecutionCount, 1)
+        XCTAssertTrue(vm.hasCachedDepthDisparity)
+        XCTAssertEqual(captured.firstPixelRValues.first, 60)
+
+        // Stage 2（復元・鮮鋭化・彩色）パラメータを変更しても Stage 1 深度は再推論されないこと
+        let prevStage2Count = vm.stage2MonoRestoreExecutionCount
+        vm.printTone = .albumenSepia
+        vm.autoLevelStrength = 0.6
+        vm.deblurStrength = 0.4
+        vm.colorMode = .handTinted1890s
+        for _ in 0..<40 where vm.stage2MonoRestoreExecutionCount <= prevStage2Count {
+            try await Task.sleep(nanoseconds: 25_000_000)
+        }
+        XCTAssertEqual(vm.depthInferenceExecutionCount, 1, "復元・彩色パラメータ変更で深度再推論が走ってはならない")
+        XCTAssertGreaterThan(vm.stage2MonoRestoreExecutionCount, prevStage2Count)
+        XCTAssertTrue(vm.hasCachedStage2MonoRGB)
+
+        // 「復元前と比較」トグルでも同じ深度マップで立体比較プレビューを生成し、深度再推論は走らないこと
+        vm.isComparingBefore = true
+        vm.rerenderCurrentDisplay()
+        XCTAssertNotNil(vm.previewImage)
+        XCTAssertEqual(vm.depthInferenceExecutionCount, 1)
+
+        // Stage 0（ネガポジ反転）切替時は Stage 1 深度キャッシュが無効化され、反転後画像で深度推論が再実行されること
+        vm.isNegativeInverted = true
+        XCTAssertFalse(vm.hasCachedDepthDisparity, "ネガ反転直後に Stage 1 深度キャッシュが即座に無効化されるべき")
+        for _ in 0..<60 where vm.depthInferenceExecutionCount < 2 {
+            try await Task.sleep(nanoseconds: 25_000_000)
+        }
+        XCTAssertEqual(vm.depthInferenceExecutionCount, 2)
+        XCTAssertEqual(captured.firstPixelRValues.last, 255 - 60, "ネガ反転後の画像に対して深度推論が走るべき")
+    }
+
+    func testVideoRestorationGuardrailStripsAutoLevelAndCLAHE() {
+        let raw = VintageRestorationOptions(
+            autoLevelStrength: 0.8,
+            localContrastStrength: 0.7,
+            printTone: .warmSilver
+        )
+        let safe = StereoVintageRestorationEngine.sanitizedVideoToneOptions(raw)
+        XCTAssertEqual(safe.autoLevelStrength, 0.0)
+        XCTAssertEqual(safe.localContrastStrength, 0.0)
+        XCTAssertEqual(safe.printTone, .warmSilver)
+    }
 }

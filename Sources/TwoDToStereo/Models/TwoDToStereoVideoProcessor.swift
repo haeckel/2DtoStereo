@@ -364,8 +364,23 @@ public final class TwoDToStereoVideoProcessor: @unchecked Sendable {
                         autoCutDetection: autoCutDetection
                     )
 
+                    // 動画安全ガードレール：露出ポンピング（Auto-Level / CLAHE）や重い単眼 AI 推論を除外し、
+                    // 固定 LUT のプリントトーンのみ単眼フレームへ 1 回適用してから DIBR 合成する
+                    let safeVideoTone = StereoVintageRestorationEngine.sanitizedVideoToneOptions(toneOptions)
+                    let monoFrameRGB: [UInt8]
+                    if !safeVideoTone.isIdentity {
+                        monoFrameRGB = VintageToneRestorer.restoreSingle(
+                            rgb: rgb24,
+                            width: w,
+                            height: h,
+                            options: safeVideoTone
+                        )
+                    } else {
+                        monoFrameRGB = rgb24
+                    }
+
                     let (rawSynthL, rawSynthR) = TwoDToStereoDepthSynthesizer.shared.synthesizeStereoPair(
-                        baseRGB: rgb24,
+                        baseRGB: monoFrameRGB,
                         width: w,
                         height: h,
                         disparityMap: depthOut.disparityMap,
@@ -377,22 +392,8 @@ public final class TwoDToStereoVideoProcessor: @unchecked Sendable {
                         useLaMaCleanPlate: false,
                         autoCropBorders: true
                     )
-                    let restoredPair: (left: [UInt8], right: [UInt8])
-                    if !toneOptions.isIdentity || !detailOptions.isIdentity || !colorOptions.isIdentity {
-                        restoredPair = StereoVintageRestorationEngine.applyVintagePipeline(
-                            left: rawSynthL,
-                            right: rawSynthR,
-                            width: w,
-                            height: h,
-                            toneOptions: toneOptions,
-                            detailOptions: detailOptions,
-                            colorOptions: colorOptions
-                        )
-                    } else {
-                        restoredPair = (rawSynthL, rawSynthR)
-                    }
-                    let leftRGB = isSwapped ? restoredPair.right : restoredPair.left
-                    let rightRGB = isSwapped ? restoredPair.left : restoredPair.right
+                    let leftRGB = isSwapped ? rawSynthR : rawSynthL
+                    let rightRGB = isSwapped ? rawSynthL : rawSynthR
 
                     while (!exporter.isVideoWriterReadyForMoreMediaData || (exporterR != nil && !exporterR!.isVideoWriterReadyForMoreMediaData)) && !Task.isCancelled {
                         try? await Task.sleep(nanoseconds: 2_000_000)

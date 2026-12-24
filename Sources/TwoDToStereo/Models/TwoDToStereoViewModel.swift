@@ -102,10 +102,10 @@ final class TwoDToStereoViewModel: ObservableObject {
     // MARK: - 2D → 3D Conversion Parameters
 
     @Published var virtualDepthBasePercent: Double = 3.0 {
-        didSet { schedulePhotoResynthesisIfNeeded() }
+        didSet { scheduleStage3ResynthesisIfNeeded() }
     }
     @Published var depthGamma: Double = 1.0 {
-        didSet { schedulePhotoResynthesisIfNeeded() }
+        didSet { scheduleStage3ResynthesisIfNeeded() }
     }
     @Published var windowShiftX: Double = 0.0
     @Published var isSwapped: Bool = false {
@@ -113,7 +113,11 @@ final class TwoDToStereoViewModel: ObservableObject {
     }
     @Published var isNegativeInverted: Bool = false {
         didSet {
-            if !isVideoLoaded, let url = currentMediaURL {
+            guard !isSuppressingReactiveRebuild else { return }
+            guard !isVideoLoaded else { return }
+            // Stage 0 変更時は Stage 1（深度）を含む全下流キャッシュを確実に無効化し、ネガのまま深度推論されないことを保証
+            invalidateAllPhotoPipelineCaches()
+            if let url = currentMediaURL {
                 loadPhoto(url: url, resetRecipe: false)
             }
         }
@@ -121,13 +125,13 @@ final class TwoDToStereoViewModel: ObservableObject {
     @Published var useLaMaCleanPlate: Bool = TwoDToStereoSettings.shared.useLaMaCleanPlate {
         didSet {
             TwoDToStereoSettings.shared.useLaMaCleanPlate = useLaMaCleanPlate
-            schedulePhotoResynthesisIfNeeded()
+            scheduleStage3ResynthesisIfNeeded()
         }
     }
     @Published var autoCropBorders: Bool = TwoDToStereoSettings.shared.autoCropBorders {
         didSet {
             TwoDToStereoSettings.shared.autoCropBorders = autoCropBorders
-            schedulePhotoResynthesisIfNeeded()
+            scheduleStage3ResynthesisIfNeeded()
         }
     }
 
@@ -153,28 +157,28 @@ final class TwoDToStereoViewModel: ObservableObject {
     // MARK: - Vintage Restoration / Deblur / AI Colorization
 
     @Published var printTone: VintagePrintTone = .original {
-        didSet { schedulePhotoPostProcessIfNeeded() }
+        didSet { scheduleStage2MonoRestoreAndResynthIfNeeded() }
     }
     @Published var autoLevelStrength: Double = 0.0 {
-        didSet { schedulePhotoPostProcessIfNeeded() }
+        didSet { scheduleStage2MonoRestoreAndResynthIfNeeded() }
     }
     @Published var localContrastStrength: Double = 0.0 {
-        didSet { schedulePhotoPostProcessIfNeeded() }
+        didSet { scheduleStage2MonoRestoreAndResynthIfNeeded() }
     }
     @Published var deblurStrength: Double = 0.0 {
-        didSet { schedulePhotoPostProcessIfNeeded() }
+        didSet { scheduleStage2MonoRestoreAndResynthIfNeeded() }
     }
     @Published var textureProtection: Double = 0.60 {
-        didSet { schedulePhotoPostProcessIfNeeded() }
+        didSet { scheduleStage2MonoRestoreAndResynthIfNeeded() }
     }
     @Published var colorMode: StereoColorizationMode = .off {
-        didSet { schedulePhotoPostProcessIfNeeded() }
+        didSet { scheduleStage2MonoRestoreAndResynthIfNeeded() }
     }
     @Published var colorStrength: Double = 0.70 {
-        didSet { schedulePhotoPostProcessIfNeeded() }
+        didSet { scheduleStage2MonoRestoreAndResynthIfNeeded() }
     }
     @Published var paperWarmth: Double = 0.30 {
-        didSet { schedulePhotoPostProcessIfNeeded() }
+        didSet { scheduleStage2MonoRestoreAndResynthIfNeeded() }
     }
 
     // MARK: - Batch Queue State (Photos & Videos)
@@ -194,24 +198,41 @@ final class TwoDToStereoViewModel: ObservableObject {
     @Published var lastSavedNotice: String = ""
     @Published var isDeliveringSpatial: Bool = false
 
-    // MARK: - Internal Caches & Coordinators
-
+    // MARK: - Internal 3-Stage Pipeline Caches & Coordinators
+    // Stage 0: 入力正規化（元 RGB ＋ ネガポジ反転済み）
     private var cachedSourceRGB: [UInt8]? = nil
     private var cachedSourceW: Int = 0
     private var cachedSourceH: Int = 0
+    // Stage 1: 単眼深度キャッシュ（Stage 0 のみに依存。復元・彩色変更で再推論しない）
     private var cachedDisparity: [Float]? = nil
     private var cachedDepthW: Int = 0
     private var cachedDepthH: Int = 0
     private var cachedFocusRatio: Double = 0.75
     private var cachedDisparitySamples: [DisparitySample] = []
 
-    // 合成済み（DIBR 出力）L/R と、復元/彩色適用済み L/R
+    // Stage 2: 単眼復元・鮮鋭化・AI 彩色キャッシュ（Stage 0 から 1 回だけ実行）
+    private var cachedStage2MonoRGB: [UInt8]? = nil
+
+    // Stage 3: DIBR ＆ LaMa クリーンプレート合成済み L/R と、復元前立体比較用キャッシュ
     private var cachedSynthLeftRGB: [UInt8]? = nil
     private var cachedSynthRightRGB: [UInt8]? = nil
     private var cachedSynthW: Int = 0
     private var cachedSynthH: Int = 0
-    private var cachedRestoredLeftRGB: [UInt8]? = nil
-    private var cachedRestoredRightRGB: [UInt8]? = nil
+    private var cachedBeforeCompareLeftRGB: [UInt8]? = nil
+    private var cachedBeforeCompareRightRGB: [UInt8]? = nil
+
+    // スライダードラッグ中の軽量プレビュー＆確定時 LaMa 更新制御
+    private var isSliderDragging: Bool = false
+    private var needsLaMaFinalizeAfterDrag: Bool = false
+
+    // 決定論的テスト・パイプライン検証用フック／カウンタ
+    var photoDepthEstimatorOverride: (@Sendable (_ rgb: [UInt8], _ width: Int, _ height: Int) -> (disparity: [Float], width: Int, height: Int, engineName: String, elapsedMs: Double)?)? = nil
+    var useBundledCoreMLForRestoration: Bool = true
+    private(set) var depthInferenceExecutionCount: Int = 0
+    private(set) var stage2MonoRestoreExecutionCount: Int = 0
+    private(set) var stage3DIBRExecutionCount: Int = 0
+    var hasCachedDepthDisparity: Bool { cachedDisparity != nil && cachedDepthW > 0 && cachedDepthH > 0 }
+    var hasCachedStage2MonoRGB: Bool { cachedStage2MonoRGB != nil }
 
     // 動画プレビュー用キャッシュ
     private var cachedVideoFrameLeftRGB: [UInt8]? = nil
@@ -507,12 +528,15 @@ final class TwoDToStereoViewModel: ObservableObject {
         cachedDepthH = 0
         hasDepthData = false
         cachedDisparitySamples.removeAll()
+        cachedStage2MonoRGB = nil
         cachedSynthLeftRGB = nil
         cachedSynthRightRGB = nil
         cachedSynthW = 0
         cachedSynthH = 0
-        cachedRestoredLeftRGB = nil
-        cachedRestoredRightRGB = nil
+        cachedBeforeCompareLeftRGB = nil
+        cachedBeforeCompareRightRGB = nil
+        isSliderDragging = false
+        needsLaMaFinalizeAfterDrag = false
         cachedVideoFrameLeftRGB = nil
         cachedVideoFrameRightRGB = nil
         cachedVideoFrameW = 0
@@ -596,7 +620,29 @@ final class TwoDToStereoViewModel: ObservableObject {
         }
     }
 
-    // MARK: - 2D Photo → 3D Pipeline
+    // MARK: - 2D Photo → 3D Monocular-First 4-Stage Pipeline
+
+    /// Stage 0（ネガポジ反転切替等）に伴う全下流キャッシュ（Stage 1 深度・Stage 2 単眼復元・Stage 3 DIBR）の確実な無効化
+    func invalidateAllPhotoPipelineCaches() {
+        photoResynthTask?.cancel()
+        photoPostTask?.cancel()
+        cachedSourceRGB = nil
+        cachedSourceW = 0
+        cachedSourceH = 0
+        cachedDisparity = nil
+        cachedDepthW = 0
+        cachedDepthH = 0
+        hasDepthData = false
+        cachedDisparitySamples.removeAll()
+        cachedStage2MonoRGB = nil
+        cachedSynthLeftRGB = nil
+        cachedSynthRightRGB = nil
+        cachedSynthW = 0
+        cachedSynthH = 0
+        cachedBeforeCompareLeftRGB = nil
+        cachedBeforeCompareRightRGB = nil
+        needsLaMaFinalizeAfterDrag = false
+    }
 
     func loadPhoto(url: URL, resetRecipe: Bool = false) {
         activePhotoLoadGeneration += 1
@@ -621,30 +667,42 @@ final class TwoDToStereoViewModel: ObservableObject {
         let toneOpts = appliedToneOptions
         let detailOpts = appliedDetailOptions
         let colorOpts = appliedColorOptions
+        let customEstimator = photoDepthEstimatorOverride
+        let useCoreMLRestore = useBundledCoreMLForRestoration
 
         Task { [weak self] in
             let result: Result<(
-                srcRGB: [UInt8], w: Int, h: Int,
+                stage0RGB: [UInt8], w: Int, h: Int,
                 disp: [Float], dw: Int, dh: Int, engineName: String, elapsedMs: Double,
                 focusRatio: Double, samples: [DisparitySample],
                 erg: StereoWindowOptimizer.WindowErgonomicsResult,
-                synthL: [UInt8], synthR: [UInt8],
-                restL: [UInt8], restR: [UInt8]
+                stage2MonoRGB: [UInt8], didRunStage2: Bool,
+                synthL: [UInt8], synthR: [UInt8]
             ), Error> = await Task.detached(priority: .userInitiated) {
                 guard let (rawRGB, w, h) = StereoImageIO.loadNormalizedRGB(url: url) else {
                     return .failure(NSError(domain: "2DtoStereo", code: -1, userInfo: [NSLocalizedDescriptionKey: "画像をデコードできませんでした"]))
                 }
-                var rgb = rawRGB
+                // Stage 0: 入力正規化（ネガポジ反転）
+                var stage0RGB = rawRGB
                 if negInv {
-                    StereoImageComposer.invertNegativeRGB(&rgb)
+                    StereoImageComposer.invertNegativeRGB(&stage0RGB)
                 }
-                guard let est = TwoDToStereoDepthSynthesizer.shared.estimateDisparity(
-                    rgb: rgb,
+                // Stage 1: 単眼深度推定（Stage 0 に対して 1 回だけ実行）
+                let estTuple: (disparity: [Float], width: Int, height: Int, engineName: String, elapsedMs: Double)?
+                if let customEstimator {
+                    estTuple = customEstimator(stage0RGB, w, h)
+                } else if let e = TwoDToStereoDepthSynthesizer.shared.estimateDisparity(
+                    rgb: stage0RGB,
                     width: w,
                     height: h,
                     preferredEngine: engine,
                     releaseAfterInference: releaseAfter
-                ) else {
+                ) {
+                    estTuple = (e.disparity, e.width, e.height, e.engineName, e.elapsedMs)
+                } else {
+                    estTuple = nil
+                }
+                guard let est = estTuple else {
                     return .failure(NSError(domain: "2DtoStereo", code: -2, userInfo: [NSLocalizedDescriptionKey: "AI 深度推定に失敗しました"]))
                 }
                 let setup = StereoWindowOptimizer.computeDepthWindowSetup(
@@ -656,8 +714,25 @@ final class TwoDToStereoViewModel: ObservableObject {
                     targetDisparityPercent: basePct,
                     depthGamma: gamma
                 )
+                // Stage 2: 単眼ファースト復元・鮮鋭化・AI 彩色（1 回だけ実行）
+                let needsStage2 = !toneOpts.isIdentity || !detailOpts.isIdentity || !colorOpts.isIdentity
+                let stage2MonoRGB: [UInt8]
+                if needsStage2 {
+                    stage2MonoRGB = StereoVintageRestorationEngine.applyMonoPipeline(
+                        rgb: stage0RGB,
+                        width: w,
+                        height: h,
+                        toneOptions: toneOpts,
+                        detailOptions: detailOpts,
+                        colorOptions: colorOpts,
+                        useBundledCoreML: useCoreMLRestore
+                    )
+                } else {
+                    stage2MonoRGB = stage0RGB
+                }
+                // Stage 3: 復元・彩色済み単眼 RGB ＋ Stage 1 深度から DIBR ＆ LaMa クリーンプレート合成
                 let (sL, sR) = TwoDToStereoDepthSynthesizer.shared.synthesizeStereoPair(
-                    baseRGB: rgb,
+                    baseRGB: stage2MonoRGB,
                     width: w,
                     height: h,
                     disparityMap: est.disparity,
@@ -669,21 +744,6 @@ final class TwoDToStereoViewModel: ObservableObject {
                     useLaMaCleanPlate: lama,
                     autoCropBorders: crop
                 )
-                var rL = sL
-                var rR = sR
-                if !toneOpts.isIdentity || !detailOpts.isIdentity || !colorOpts.isIdentity {
-                    let post = StereoVintageRestorationEngine.applyVintagePipeline(
-                        left: sL,
-                        right: sR,
-                        width: w,
-                        height: h,
-                        toneOptions: toneOpts,
-                        detailOptions: detailOpts,
-                        colorOptions: colorOpts
-                    )
-                    rL = post.left
-                    rR = post.right
-                }
                 let erg = StereoWindowOptimizer.WindowErgonomicsResult(
                     hasWindowViolationRisk: setup.hasWindowViolationRisk,
                     requiresFloatingWindow: setup.requiresFloatingWindow,
@@ -691,7 +751,7 @@ final class TwoDToStereoViewModel: ObservableObject {
                     nearPct: setup.nearPct,
                     farPct: setup.farPct
                 )
-                return .success((rgb, w, h, est.disparity, est.width, est.height, est.engineName, est.elapsedMs, setup.focusRatio, setup.samples, erg, sL, sR, rL, rR))
+                return .success((stage0RGB, w, h, est.disparity, est.width, est.height, est.engineName, est.elapsedMs, setup.focusRatio, setup.samples, erg, stage2MonoRGB, needsStage2, sL, sR))
             }.value
 
             guard let self, self.activePhotoLoadGeneration == gen else { return }
@@ -699,7 +759,10 @@ final class TwoDToStereoViewModel: ObservableObject {
             self.processingProgress = 1.0
             switch result {
             case .success(let res):
-                self.cachedSourceRGB = res.srcRGB
+                self.depthInferenceExecutionCount += 1
+                if res.didRunStage2 { self.stage2MonoRestoreExecutionCount += 1 }
+                self.stage3DIBRExecutionCount += 1
+                self.cachedSourceRGB = res.stage0RGB
                 self.cachedSourceW = res.w
                 self.cachedSourceH = res.h
                 self.cachedDisparity = res.disp
@@ -708,12 +771,13 @@ final class TwoDToStereoViewModel: ObservableObject {
                 self.hasDepthData = !res.disp.isEmpty && res.dw > 0 && res.dh > 0
                 self.cachedFocusRatio = res.focusRatio
                 self.cachedDisparitySamples = res.samples
+                self.cachedStage2MonoRGB = res.stage2MonoRGB
                 self.cachedSynthLeftRGB = res.synthL
                 self.cachedSynthRightRGB = res.synthR
                 self.cachedSynthW = res.w
                 self.cachedSynthH = res.h
-                self.cachedRestoredLeftRGB = res.restL
-                self.cachedRestoredRightRGB = res.restR
+                self.cachedBeforeCompareLeftRGB = nil
+                self.cachedBeforeCompareRightRGB = nil
                 self.lastImageWidth = res.w
                 self.lastImageHeight = res.h
                 self.activeDepthEngineLabel = res.engineName
@@ -744,26 +808,35 @@ final class TwoDToStereoViewModel: ObservableObject {
         }
     }
 
-    private func schedulePhotoResynthesisIfNeeded() {
+    /// Stage 3 のみ再合成（Stage 1 深度キャッシュと Stage 2 単眼復元キャッシュをそのまま再利用）
+    private func scheduleStage3ResynthesisIfNeeded(forceLaMaUpdate: Bool = false) {
         guard !isSuppressingReactiveRebuild else { return }
         if isVideoLoaded {
             seekVideoAndRender(to: videoCurrentTimeSeconds, resetSession: false, progressiveWarmup: false)
             return
         }
-        guard let srcRGB = cachedSourceRGB, let disp = cachedDisparity, cachedSourceW > 0, cachedDepthW > 0 else { return }
+        guard let monoRGB = cachedStage2MonoRGB ?? cachedSourceRGB,
+              let disp = cachedDisparity,
+              cachedSourceW > 0, cachedDepthW > 0 else { return }
         let w = cachedSourceW, h = cachedSourceH
         let dw = cachedDepthW, dh = cachedDepthH
         let basePct = virtualDepthBasePercent
         let gamma = depthGamma
-        let lama = useLaMaCleanPlate
+        let effectiveLaMa = forceLaMaUpdate ? useLaMaCleanPlate : (isSliderDragging ? false : useLaMaCleanPlate)
+        if isSliderDragging && useLaMaCleanPlate {
+            needsLaMaFinalizeAfterDrag = true
+        }
         let crop = autoCropBorders
-        let toneOpts = appliedToneOptions
-        let detailOpts = appliedDetailOptions
-        let colorOpts = appliedColorOptions
+
+        // Stereo Base / Gamma / Crop が変わるため復元前立体比較キャッシュを無効化
+        cachedBeforeCompareLeftRGB = nil
+        cachedBeforeCompareRightRGB = nil
 
         photoResynthTask?.cancel()
         photoResynthTask = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: 60_000_000)
+            if !forceLaMaUpdate {
+                try? await Task.sleep(nanoseconds: 55_000_000)
+            }
             if Task.isCancelled { return }
             let out = await Task.detached(priority: .userInitiated) {
                 let setup = StereoWindowOptimizer.computeDepthWindowSetup(
@@ -776,7 +849,7 @@ final class TwoDToStereoViewModel: ObservableObject {
                     depthGamma: gamma
                 )
                 let (sL, sR) = TwoDToStereoDepthSynthesizer.shared.synthesizeStereoPair(
-                    baseRGB: srcRGB,
+                    baseRGB: monoRGB,
                     width: w,
                     height: h,
                     disparityMap: disp,
@@ -785,21 +858,14 @@ final class TwoDToStereoViewModel: ObservableObject {
                     targetDisparityPercent: basePct,
                     depthGamma: gamma,
                     focusRatio: setup.focusRatio,
-                    useLaMaCleanPlate: lama,
+                    useLaMaCleanPlate: effectiveLaMa,
                     autoCropBorders: crop
                 )
-                var rL = sL, rR = sR
-                if !toneOpts.isIdentity || !detailOpts.isIdentity || !colorOpts.isIdentity {
-                    let post = StereoVintageRestorationEngine.applyVintagePipeline(
-                        left: sL, right: sR, width: w, height: h,
-                        toneOptions: toneOpts, detailOptions: detailOpts, colorOptions: colorOpts
-                    )
-                    rL = post.left; rR = post.right
-                }
-                return (setup, sL, sR, rL, rR)
+                return (setup, sL, sR)
             }.value
             if Task.isCancelled { return }
             guard let self else { return }
+            self.stage3DIBRExecutionCount += 1
             self.cachedFocusRatio = out.0.focusRatio
             self.cachedDisparitySamples = out.0.samples
             self.nearParallaxPercent = out.0.nearPct
@@ -807,63 +873,134 @@ final class TwoDToStereoViewModel: ObservableObject {
             self.hasWindowViolationRisk = out.0.hasWindowViolationRisk
             self.cachedSynthLeftRGB = out.1
             self.cachedSynthRightRGB = out.2
-            self.cachedRestoredLeftRGB = out.3
-            self.cachedRestoredRightRGB = out.4
+            self.cachedSynthW = w
+            self.cachedSynthH = h
             self.rerenderCurrentDisplay()
         }
     }
 
-    private func schedulePhotoPostProcessIfNeeded() {
+    /// Stage 2（単眼復元・鮮鋭化・AI 彩色）→ Stage 3（DIBR）のみ更新（Stage 1 深度は絶対に再推論しない）
+    private func scheduleStage2MonoRestoreAndResynthIfNeeded() {
         guard !isSuppressingReactiveRebuild else { return }
         if isVideoLoaded {
             rerenderCurrentDisplay()
             return
         }
-        guard let sL = cachedSynthLeftRGB, let sR = cachedSynthRightRGB, cachedSynthW > 0 else { return }
-        let w = cachedSynthW, h = cachedSynthH
+        guard let stage0RGB = cachedSourceRGB,
+              let disp = cachedDisparity,
+              cachedSourceW > 0, cachedDepthW > 0 else { return }
+        let w = cachedSourceW, h = cachedSourceH
+        let dw = cachedDepthW, dh = cachedDepthH
+        let basePct = virtualDepthBasePercent
+        let gamma = depthGamma
+        let focus = cachedFocusRatio
+        let effectiveLaMa = isSliderDragging ? false : useLaMaCleanPlate
+        if isSliderDragging && useLaMaCleanPlate {
+            needsLaMaFinalizeAfterDrag = true
+        }
+        let crop = autoCropBorders
         let toneOpts = appliedToneOptions
         let detailOpts = appliedDetailOptions
         let colorOpts = appliedColorOptions
+        let useCoreMLRestore = useBundledCoreMLForRestoration
 
         photoPostTask?.cancel()
         photoPostTask = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: 80_000_000)
+            try? await Task.sleep(nanoseconds: 70_000_000)
             if Task.isCancelled { return }
-            let res = await Task.detached(priority: .userInitiated) { () -> ([UInt8], [UInt8]) in
+            let out = await Task.detached(priority: .userInitiated) { () -> (mono: [UInt8], left: [UInt8], right: [UInt8]) in
+                let mono: [UInt8]
                 if toneOpts.isIdentity && detailOpts.isIdentity && colorOpts.isIdentity {
-                    return (sL, sR)
+                    mono = stage0RGB
+                } else {
+                    mono = StereoVintageRestorationEngine.applyMonoPipeline(
+                        rgb: stage0RGB,
+                        width: w,
+                        height: h,
+                        toneOptions: toneOpts,
+                        detailOptions: detailOpts,
+                        colorOptions: colorOpts,
+                        useBundledCoreML: useCoreMLRestore
+                    )
                 }
-                return StereoVintageRestorationEngine.applyVintagePipeline(
-                    left: sL, right: sR, width: w, height: h,
-                    toneOptions: toneOpts, detailOptions: detailOpts, colorOptions: colorOpts
+                let (sL, sR) = TwoDToStereoDepthSynthesizer.shared.synthesizeStereoPair(
+                    baseRGB: mono,
+                    width: w,
+                    height: h,
+                    disparityMap: disp,
+                    depthW: dw,
+                    depthH: dh,
+                    targetDisparityPercent: basePct,
+                    depthGamma: gamma,
+                    focusRatio: focus,
+                    useLaMaCleanPlate: effectiveLaMa,
+                    autoCropBorders: crop
                 )
+                return (mono, sL, sR)
             }.value
             if Task.isCancelled { return }
             guard let self else { return }
-            self.cachedRestoredLeftRGB = res.0
-            self.cachedRestoredRightRGB = res.1
+            self.stage2MonoRestoreExecutionCount += 1
+            self.stage3DIBRExecutionCount += 1
+            self.cachedStage2MonoRGB = out.mono
+            self.cachedSynthLeftRGB = out.left
+            self.cachedSynthRightRGB = out.right
+            self.cachedSynthW = w
+            self.cachedSynthH = h
             self.rerenderCurrentDisplay()
         }
+    }
+
+    /// 復元前立体比較用の L/R ペア（Stage 0 無加工 RGB ＋ 同一 Stage 1 深度から軽量 DIBR）を遅延生成・取得する
+    private func resolveBeforeCompareStereoPair() -> (left: [UInt8], right: [UInt8], width: Int, height: Int)? {
+        if let bl = cachedBeforeCompareLeftRGB, let br = cachedBeforeCompareRightRGB, cachedSynthW > 0 {
+            return (bl, br, cachedSynthW, cachedSynthH)
+        }
+        guard let stage0 = cachedSourceRGB,
+              let disp = cachedDisparity,
+              cachedSourceW > 0, cachedDepthW > 0 else { return nil }
+        let (bl, br) = TwoDToStereoDepthSynthesizer.shared.synthesizeStereoPair(
+            baseRGB: stage0,
+            width: cachedSourceW,
+            height: cachedSourceH,
+            disparityMap: disp,
+            depthW: cachedDepthW,
+            depthH: cachedDepthH,
+            targetDisparityPercent: virtualDepthBasePercent,
+            depthGamma: depthGamma,
+            focusRatio: cachedFocusRatio,
+            useLaMaCleanPlate: false,
+            autoCropBorders: autoCropBorders
+        )
+        cachedBeforeCompareLeftRGB = bl
+        cachedBeforeCompareRightRGB = br
+        return (bl, br, cachedSourceW, cachedSourceH)
     }
 
     // MARK: - Realtime Preview Rendering & Zero-Latency Window Drag
 
     func updateRealtimeDragPreview() {
-        guard !isVideoLoaded,
-              let rL = cachedRestoredLeftRGB ?? cachedSynthLeftRGB,
-              let rR = cachedRestoredRightRGB ?? cachedSynthRightRGB,
-              cachedSynthW > 0 else { return }
+        guard !isVideoLoaded else { return }
+        let pair: (left: [UInt8], right: [UInt8], width: Int, height: Int)?
+        if isComparingBefore {
+            pair = resolveBeforeCompareStereoPair()
+        } else if let rL = cachedSynthLeftRGB, let rR = cachedSynthRightRGB, cachedSynthW > 0 {
+            pair = (rL, rR, cachedSynthW, cachedSynthH)
+        } else {
+            pair = nil
+        }
+        guard let pair else { return }
         let depthTuple: (disparity: [Float], width: Int, height: Int, gamma: Double)? = cachedDisparity.map {
             ($0, cachedDepthW, cachedDepthH, depthGamma)
         }
         if let res = StereoWindowOptimizer.renderFastDragPreview(
-            rectLeftRGB: rL,
-            rectRightRGB: rR,
-            rectWidth: cachedSynthW,
-            rectHeight: cachedSynthH,
-            baseWidth: cachedSynthW,
-            fullImageWidth: cachedSynthW,
-            fullImageHeight: cachedSynthH,
+            rectLeftRGB: pair.left,
+            rectRightRGB: pair.right,
+            rectWidth: pair.width,
+            rectHeight: pair.height,
+            baseWidth: pair.width,
+            fullImageWidth: pair.width,
+            fullImageHeight: pair.height,
             shiftX: windowShiftX,
             displayMode: displayMode,
             isSwapped: isSwapped,
@@ -880,25 +1017,19 @@ final class TwoDToStereoViewModel: ObservableObject {
     }
 
     func rerenderCurrentDisplay() {
-        if isComparingBefore {
-            if isVideoLoaded, let raw = cachedVideoRawRGB, cachedVideoFrameW > 0 {
-                previewImage = StereoImageIO.makeNSImage(from: raw, width: cachedVideoFrameW, height: cachedVideoFrameH)
-            } else if let src = cachedSourceRGB, cachedSourceW > 0 {
-                previewImage = StereoImageIO.makeNSImage(from: src, width: cachedSourceW, height: cachedSourceH)
-            }
-            return
-        }
-
         let depthTuple: (disparity: [Float], width: Int, height: Int, gamma: Double)? = cachedDisparity.map {
             ($0, cachedDepthW, cachedDepthH, depthGamma)
         }
 
         if isVideoLoaded {
             guard var l = cachedVideoFrameLeftRGB, var r = cachedVideoFrameRightRGB, cachedVideoFrameW > 0 else { return }
-            let tone = appliedToneOptions
-            if !tone.isIdentity {
-                let toned = VintageToneRestorer.restorePair(leftRGB: l, rightRGB: r, width: cachedVideoFrameW, height: cachedVideoFrameH, options: tone)
-                l = toned.left; r = toned.right
+            // 「復元前と比較」オフ時のみ、動画安全ガードレール済みの固定 LUT プリントトーンを適用（立体視は維持）
+            if !isComparingBefore {
+                let safeVideoTone = StereoVintageRestorationEngine.sanitizedVideoToneOptions(appliedToneOptions)
+                if !safeVideoTone.isIdentity {
+                    l = VintageToneRestorer.restoreSingle(rgb: l, width: cachedVideoFrameW, height: cachedVideoFrameH, options: safeVideoTone)
+                    r = VintageToneRestorer.restoreSingle(rgb: r, width: cachedVideoFrameW, height: cachedVideoFrameH, options: safeVideoTone)
+                }
             }
             previewImage = StereoImageComposer.renderPreviewNSImage(
                 left: l,
@@ -913,8 +1044,28 @@ final class TwoDToStereoViewModel: ObservableObject {
             return
         }
 
-        guard let rL = cachedRestoredLeftRGB ?? cachedSynthLeftRGB,
-              let rR = cachedRestoredRightRGB ?? cachedSynthRightRGB,
+        // 静止画：「復元前と比較」時は Stage 0（無加工）＋同一深度からの軽量 DIBR L/R ペアで立体視比較
+        if isComparingBefore {
+            guard let beforePair = resolveBeforeCompareStereoPair() else { return }
+            if abs(windowShiftX) > 0.5 {
+                updateRealtimeDragPreview()
+                return
+            }
+            previewImage = StereoImageComposer.renderPreviewNSImage(
+                left: beforePair.left,
+                right: beforePair.right,
+                width: beforePair.width,
+                height: beforePair.height,
+                mode: displayMode,
+                isSwapped: isSwapped,
+                transparentCorners: false,
+                depthMap: depthTuple
+            )
+            return
+        }
+
+        guard let rL = cachedSynthLeftRGB,
+              let rR = cachedSynthRightRGB,
               cachedSynthW > 0 else { return }
 
         if abs(windowShiftX) > 0.5 {
@@ -1501,8 +1652,8 @@ final class TwoDToStereoViewModel: ObservableObject {
 
     func deliverSpatialToPhotos() {
         guard let url = currentMediaURL, !isVideoLoaded,
-              let l = cachedRestoredLeftRGB ?? cachedSynthLeftRGB,
-              let r = cachedRestoredRightRGB ?? cachedSynthRightRGB,
+              let l = cachedSynthLeftRGB,
+              let r = cachedSynthRightRGB,
               cachedSynthW > 0 else { return }
         let finalL = isSwapped ? r : l
         let finalR = isSwapped ? l : r
@@ -1670,21 +1821,30 @@ final class TwoDToStereoViewModel: ObservableObject {
         isSyncingModes = false
         isSuppressingReactiveRebuild = false
         if triggerRender {
-            schedulePhotoResynthesisIfNeeded()
+            scheduleStage2MonoRestoreAndResynthIfNeeded()
         }
     }
 
     func beginRecipeSliderUndo(actionName: String) {
+        isSliderDragging = true
         undoController.beginSliderTransaction(snapshotProvider: { [weak self] in
             self?.snapshotCurrentRecipe() ?? MediaItemRecipe()
         }, actionName: actionName)
     }
 
     func endRecipeSliderUndo() {
+        isSliderDragging = false
         if let state = undoController.endSliderTransaction(currentSnapshot: snapshotCurrentRecipe()) {
             undoState = state
         }
         saveCurrentRecipeToFolderDoc()
+        // スライダードラッグ中は軽量プレビュー（LaMa オフ）で即時追従していたため、確定時に LaMa を反映
+        if needsLaMaFinalizeAfterDrag {
+            needsLaMaFinalizeAfterDrag = false
+            if !isVideoLoaded && useLaMaCleanPlate {
+                scheduleStage3ResynthesisIfNeeded(forceLaMaUpdate: true)
+            }
+        }
     }
 
     func performUndo() {

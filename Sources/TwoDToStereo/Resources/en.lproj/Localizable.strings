@@ -778,3 +778,6 @@
 "Export Current Video Frame 16-bit RGB+D Tooltip" = "Export 16-bit RGB+D (PNG) of the current video frame";
 "Send to %@ (RGB+D)" = "Send 16-bit RGB+D package to %@";
 "Send Current Video Frame to %@ (RGB+D)" = "Send current video frame (16-bit RGB+D) to %@";
+"Video Restoration Guardrail Note" = "In Video mode, only fixed-LUT Print Tone is applied to prevent exposure pumping and flicker (Auto-Level, CLAHE, Negative Invert, Optical Deblur, and AI Colorization are for still photos only).";
+"Still Photo Only Tooltip" = "Still photo only (disabled for video to prevent frame flicker and heavy per-frame inference)";
+"Video Colorization Still Only Hint" = "DDColor AI colorization is for still photos only (disabled on video to prevent per-frame color flicker).";

@@ -509,6 +509,22 @@ struct TwoDToStereoInspectorView: View {
                 isExpanded: .constant(true)
             ) {
                 VStack(alignment: .leading, spacing: 12) {
+                    if vm.isVideoLoaded {
+                        HStack(alignment: .top, spacing: 7) {
+                            Image(systemName: "film")
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundColor(.brightAmber)
+                                .padding(.top, 1)
+                            Text(LocalizedStringKey("Video Restoration Guardrail Note"))
+                                .appSystemFont(size: 10.5)
+                                .foregroundColor(.white.opacity(0.88))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(8)
+                        .background(Color.brightAmber.opacity(0.13), in: RoundedRectangle(cornerRadius: 7))
+                        .overlay(RoundedRectangle(cornerRadius: 7).stroke(Color.brightAmber.opacity(0.38), lineWidth: 0.8))
+                    }
+
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Print Tone").appSystemFont(size: 11, weight: .semibold).foregroundColor(.secondary)
                         Picker("Print Tone", selection: $vm.printTone) {
@@ -519,38 +535,45 @@ struct TwoDToStereoInspectorView: View {
                         .labelsHidden()
                     }
 
-                    sliderRow("Auto-Level (B/W Point)", value: $vm.autoLevelStrength, range: 0...1, defaultValue: 0, tint: .brightAmber)
-                    sliderRow("Local Contrast (CLAHE)", value: $vm.localContrastStrength, range: 0...1, defaultValue: 0, tint: .brightPink)
+                    VStack(alignment: .leading, spacing: 12) {
+                        sliderRow("Auto-Level (B/W Point)", value: $vm.autoLevelStrength, range: 0...1, defaultValue: 0, tint: .brightAmber)
+                        sliderRow("Local Contrast (CLAHE)", value: $vm.localContrastStrength, range: 0...1, defaultValue: 0, tint: .brightPink)
 
-                    Divider().opacity(0.3)
+                        Divider().opacity(0.3)
 
-                    Toggle(isOn: $vm.isNegativeInverted) {
-                        HStack(spacing: 6) {
-                            Image(systemName: vm.isNegativeInverted ? "circle.lefthalf.filled.inverse" : "circle.lefthalf.filled")
-                                .font(.system(size: 11, weight: .semibold))
-                                .foregroundColor(vm.isNegativeInverted ? .brightPink : .secondary)
-                            Text(LocalizedStringKey("Invert Negative / Positive"))
-                                .appSystemFont(size: 11.5, weight: .semibold)
-                            Spacer()
-                            Text("I")
-                                .appSystemFont(size: 10, weight: .semibold, design: .monospaced)
-                                .foregroundColor(.secondary)
+                        Toggle(isOn: $vm.isNegativeInverted) {
+                            HStack(spacing: 6) {
+                                Image(systemName: vm.isNegativeInverted ? "circle.lefthalf.filled.inverse" : "circle.lefthalf.filled")
+                                    .font(.system(size: 11, weight: .semibold))
+                                    .foregroundColor(vm.isNegativeInverted ? .brightPink : .secondary)
+                                Text(LocalizedStringKey("Invert Negative / Positive"))
+                                    .appSystemFont(size: 11.5, weight: .semibold)
+                                Spacer()
+                                Text("I")
+                                    .appSystemFont(size: 10, weight: .semibold, design: .monospaced)
+                                    .foregroundColor(.secondary)
+                            }
                         }
+                        .toggleStyle(.switch)
+                        .controlSize(.mini)
+                        .tint(.brightPink)
+                        .disabled(vm.isProcessing || vm.isVideoLoaded)
+                        .help(vm.isVideoLoaded
+                              ? String(localized: "Still Photo Only Tooltip")
+                              : String(localized: "Invert Negative / Positive") + " (I)")
+
+                        Divider().opacity(0.3)
+
+                        Text("NAFNET-GOPRO OPTICAL DEBLUR")
+                            .appSystemFont(size: 10.5, weight: .bold)
+                            .foregroundColor(.brightPink)
+
+                        sliderRow("Optical Deblur Strength", value: $vm.deblurStrength, range: 0...1, defaultValue: 0, tint: .brightPink)
+                        sliderRow("Texture / Foliage Protection", value: $vm.textureProtection, range: 0...1, defaultValue: 0.60, tint: .brightBlue)
                     }
-                    .toggleStyle(.switch)
-                    .controlSize(.mini)
-                    .tint(.brightPink)
-                    .disabled(vm.isProcessing || vm.isVideoLoaded)
-                    .help(String(localized: "Invert Negative / Positive") + " (I)")
-
-                    Divider().opacity(0.3)
-
-                    Text("NAFNET-GOPRO OPTICAL DEBLUR")
-                        .appSystemFont(size: 10.5, weight: .bold)
-                        .foregroundColor(.brightPink)
-
-                    sliderRow("Optical Deblur Strength", value: $vm.deblurStrength, range: 0...1, defaultValue: 0, tint: .brightPink)
-                    sliderRow("Texture / Foliage Protection", value: $vm.textureProtection, range: 0...1, defaultValue: 0.60, tint: .brightBlue)
+                    .disabled(vm.isVideoLoaded)
+                    .opacity(vm.isVideoLoaded ? 0.45 : 1.0)
+                    .help(vm.isVideoLoaded ? String(localized: "Still Photo Only Tooltip") : "")
                 }
             }
 
@@ -579,11 +602,14 @@ struct TwoDToStereoInspectorView: View {
                     sliderRow("Color Strength", value: $vm.colorStrength, range: 0...1, defaultValue: 0.70, tint: .brightPink)
                     sliderRow("Paper & Dye Warmth", value: $vm.paperWarmth, range: 0...1, defaultValue: 0.30, tint: .brightAmber)
 
-                    Text(LocalizedStringKey("Colorization 2D Hint"))
+                    Text(LocalizedStringKey(vm.isVideoLoaded ? "Video Colorization Still Only Hint" : "Colorization 2D Hint"))
                         .appSystemFont(size: 10.5)
                         .foregroundColor(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                .disabled(vm.isVideoLoaded)
+                .opacity(vm.isVideoLoaded ? 0.45 : 1.0)
+                .help(vm.isVideoLoaded ? String(localized: "Still Photo Only Tooltip") : "")
             }
         }
     }

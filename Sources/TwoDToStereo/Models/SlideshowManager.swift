@@ -131,34 +131,40 @@ final class SlideshowManager: ObservableObject {
         renderTask = Task { [weak self] in
             let rendered: NSImage? = await Task.detached(priority: .userInitiated) {
                 guard let (rawRGB, w, h) = StereoImageIO.loadNormalizedRGB(url: item.url) else { return nil }
-                var rgb = rawRGB
-                if recipe.isNegativeInverted { StereoImageComposer.invertNegativeRGB(&rgb) }
+                // Stage 0: 入力正規化
+                var stage0RGB = rawRGB
+                if recipe.isNegativeInverted { StereoImageComposer.invertNegativeRGB(&stage0RGB) }
+                // Stage 1: 単眼深度推定
                 guard let est = TwoDToStereoDepthSynthesizer.shared.estimateDisparity(
-                    rgb: rgb, width: w, height: h, preferredEngine: engine, releaseAfterInference: false
+                    rgb: stage0RGB, width: w, height: h, preferredEngine: engine, releaseAfterInference: false
                 ) else { return nil }
                 let setup = StereoWindowOptimizer.computeDepthWindowSetup(
                     disparityMap: est.disparity, depthW: est.width, depthH: est.height,
                     imageWidth: w, imageHeight: h,
                     targetDisparityPercent: recipe.virtualDepthBasePercent, depthGamma: recipe.depthGamma
                 )
-                var (sL, sR) = TwoDToStereoDepthSynthesizer.shared.synthesizeStereoPair(
-                    baseRGB: rgb, width: w, height: h,
+                // Stage 2: 単眼ファースト復元・彩色（1 回のみ）
+                let tone = recipe.toneOptions
+                let detail = recipe.detailOptions
+                let color = recipe.colorOptions
+                let stage2RGB: [UInt8]
+                if !tone.isIdentity || !detail.isIdentity || !color.isIdentity {
+                    stage2RGB = StereoVintageRestorationEngine.applyMonoPipeline(
+                        rgb: stage0RGB, width: w, height: h,
+                        toneOptions: tone, detailOptions: detail, colorOptions: color
+                    )
+                } else {
+                    stage2RGB = stage0RGB
+                }
+                // Stage 3: DIBR ＆ LaMa クリーンプレート合成
+                let (sL, sR) = TwoDToStereoDepthSynthesizer.shared.synthesizeStereoPair(
+                    baseRGB: stage2RGB, width: w, height: h,
                     disparityMap: est.disparity, depthW: est.width, depthH: est.height,
                     targetDisparityPercent: recipe.virtualDepthBasePercent, depthGamma: recipe.depthGamma,
                     focusRatio: setup.focusRatio,
                     useLaMaCleanPlate: recipe.useLaMaCleanPlate,
                     autoCropBorders: recipe.autoCropBorders
                 )
-                let tone = recipe.toneOptions
-                let detail = recipe.detailOptions
-                let color = recipe.colorOptions
-                if !tone.isIdentity || !detail.isIdentity || !color.isIdentity {
-                    let post = StereoVintageRestorationEngine.applyVintagePipeline(
-                        left: sL, right: sR, width: w, height: h,
-                        toneOptions: tone, detailOptions: detail, colorOptions: color
-                    )
-                    sL = post.left; sR = post.right
-                }
                 return StereoImageComposer.renderPreviewNSImage(
                     left: sL, right: sR, width: w, height: h,
                     mode: mode, isSwapped: recipe.isSwapped,

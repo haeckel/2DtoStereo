@@ -786,3 +786,6 @@
 "Export Current Video Frame 16-bit RGB+D Tooltip" = "現在の動画フレームの 16-bit RGB+D (PNG) を書き出し";
 "Send to %@ (RGB+D)" = "%@ へ 16-bit RGB+D パッケージを送信";
 "Send Current Video Frame to %@ (RGB+D)" = "現在の動画フレームを %@ へ 16-bit RGB+D 送信";
+"Video Restoration Guardrail Note" = "動画モードでは露出ポンピングやフリッカーを防ぐため、固定 LUT の「プリントトーン」のみ適用されます（Auto-Level・CLAHE・ネガ反転・光学デブラー・AI 彩色は静止画専用）。";
+"Still Photo Only Tooltip" = "静止画専用（動画ではフリッカー・高負荷防止のため無効）";
+"Video Colorization Still Only Hint" = "DDColor AI 彩色は静止画専用です（動画フレーム間の色フリッカー防止のため無効化されています）。";

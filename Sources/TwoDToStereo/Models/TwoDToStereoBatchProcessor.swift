@@ -81,13 +81,15 @@ public enum TwoDToStereoBatchProcessor {
         guard let (srcRGB, w, h) = StereoImageIO.loadNormalizedRGB(url: item.url) else {
             throw NSError(domain: "TwoDToStereoBatch", code: -10, userInfo: [NSLocalizedDescriptionKey: "画像を読み込めませんでした: \(item.displayName)"])
         }
-        var baseRGB = srcRGB
+        // Stage 0: 入力正規化（ネガポジ反転）
+        var stage0RGB = srcRGB
         if recipe.isNegativeInverted {
-            StereoImageComposer.invertNegativeRGB(&baseRGB)
+            StereoImageComposer.invertNegativeRGB(&stage0RGB)
         }
+        // Stage 1: 単眼深度推定（Stage 0 画像に対して 1 回だけ実行）
         let engine = recipe.depthEngineRaw.flatMap(StudioDepthEngine.init(rawValue:)) ?? preferredEngine
         guard let est = TwoDToStereoDepthSynthesizer.shared.estimateDisparity(
-            rgb: baseRGB,
+            rgb: stage0RGB,
             width: w,
             height: h,
             preferredEngine: engine,
@@ -106,8 +108,27 @@ public enum TwoDToStereoBatchProcessor {
             depthGamma: recipe.depthGamma
         )
 
+        // Stage 2: 単眼ファースト復元・鮮鋭化・AI 彩色（1 回だけ実行して左右色一致 100% 保証）
+        let toneOpts = recipe.toneOptions
+        let detailOpts = recipe.detailOptions
+        let colorOpts = recipe.colorOptions
+        let stage2MonoRGB: [UInt8]
+        if !toneOpts.isIdentity || !detailOpts.isIdentity || !colorOpts.isIdentity {
+            stage2MonoRGB = StereoVintageRestorationEngine.applyMonoPipeline(
+                rgb: stage0RGB,
+                width: w,
+                height: h,
+                toneOptions: toneOpts,
+                detailOptions: detailOpts,
+                colorOptions: colorOpts
+            )
+        } else {
+            stage2MonoRGB = stage0RGB
+        }
+
+        // Stage 3: 復元・彩色済み単眼 RGB ＋ Stage 1 深度から DIBR ＆ LaMa クリーンプレート合成
         var (synthL, synthR) = TwoDToStereoDepthSynthesizer.shared.synthesizeStereoPair(
-            baseRGB: baseRGB,
+            baseRGB: stage2MonoRGB,
             width: w,
             height: h,
             disparityMap: est.disparity,
@@ -133,24 +154,6 @@ public enum TwoDToStereoBatchProcessor {
                 synthR = StereoImageComposer.cropHorizontalSlice(synthR, srcW: w, height: h, srcX: startX - dxR, cropW: cropW)
                 outW = cropW
             }
-        }
-
-        // 退色復元・鮮鋭化・AI 彩色
-        let toneOpts = recipe.toneOptions
-        let detailOpts = recipe.detailOptions
-        let colorOpts = recipe.colorOptions
-        if !toneOpts.isIdentity || !detailOpts.isIdentity || !colorOpts.isIdentity {
-            let restored = StereoVintageRestorationEngine.applyVintagePipeline(
-                left: synthL,
-                right: synthR,
-                width: outW,
-                height: h,
-                toneOptions: toneOpts,
-                detailOptions: detailOpts,
-                colorOptions: colorOpts
-            )
-            synthL = restored.left
-            synthR = restored.right
         }
 
         let finalL = recipe.isSwapped ? synthR : synthL
