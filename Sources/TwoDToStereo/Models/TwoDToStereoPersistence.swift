@@ -321,7 +321,7 @@ public final class TwoDToStereoLibraryManager: @unchecked Sendable {
         }
     }
 
-    public func saveSidecar(recipe: MediaItemRecipe, for sourceURL: URL, appVersion: String = "0.1.0") -> URL? {
+    public func saveSidecar(recipe: MediaItemRecipe, for sourceURL: URL, appVersion: String = "0.1.1") -> URL? {
         let doc = TwoDToStereoSidecarDocument(
             appVersion: appVersion,
             sourceFilename: sourceURL.lastPathComponent,

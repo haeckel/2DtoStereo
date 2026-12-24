@@ -1,4 +1,26 @@
 ================================================================================
+2DtoStereo v0.1.1 リリースノート / Release Notes (2026.12.24)
+================================================================================
+
+[ja]
+2DtoStereo v0.1.1 — 動画AI彩色・単眼ファースト3段パイプライン・軽量化アップデート
+- 動画 AI 彩色（DDColor）・ネガポジ反転・NAFNet 光学デブラーに正式対応し、
+  動き適応型時間クロマ EMA 平滑化による色チラつき・ゴースト抑制を搭載。
+- 単眼ファースト 3 段キャッシュパイプライン、復元前立体比較、および動画復元ガードレールを実装。
+- 台紙 UI を撤去して 3 タブ構成へ純化し、ウェルカム画面・右寄せインスペクターツールバー・
+  多言語ウェルカム・光学レチクル背景を統一。
+- 2DtoStereo.app 内の Core ML モデル二重同梱を解消し、アプリサイズを約 2.0 GB → 約 1.0 GB へ半減。
+
+[en]
+2DtoStereo v0.1.1 — Video AI Colorization, 3-Stage Monocular Pipeline & 50% Smaller Bundle
+- Added video AI colorization (DDColor), negative inversion, and NAFNet optical deblurring with
+  motion-adaptive temporal chroma EMA smoothing to suppress flicker and ghosting.
+- Implemented a monocular-first 3-stage cache pipeline, before/after stereo comparison, and video guardrails.
+- Purified to a clean 3-tab inspector layout with unified welcome state, right-aligned inspector toolbar,
+  localized welcome copy, and optical reticle background.
+- Eliminated duplicate Core ML model bundling in 2DtoStereo.app (~2.0 GB -> ~1.0 GB).
+
+================================================================================
 2DtoStereo - Release Notes / リリースノート
 Version 0.1.0 (2026.12.23)
 ================================================================================

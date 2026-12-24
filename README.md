@@ -1,6 +1,6 @@
 # 2DtoStereo 🌌👓
 
-[![Version](https://img.shields.io/badge/version-0.1.0-38BDF8.svg)](https://2dtostereo.p-media.jp/)
+[![Version](https://img.shields.io/badge/version-0.1.1-38BDF8.svg)](https://2dtostereo.p-media.jp/)
 [![Platform](https://img.shields.io/badge/platform-macOS%2014.0+-lightgrey.svg)](https://apple.co/macos)
 [![Technology](https://img.shields.io/badge/tech-2D%E2%86%923D%20%7C%20LaMa%20DIBR%20%7C%20Depth%20Pro%202%20Stateful%20%7C%20MV--HEVC-2E90FA.svg)](https://2dtostereo.p-media.jp/)
 
@@ -11,6 +11,11 @@ Built as the dedicated 2D-to-3D conversion studio in the **StereoStudio Labs** f
 ---
 
 ## 🚀 Key Features
+
+### ✨ v0.1.1 New: Video AI Colorization (Motion-Adaptive EMA), 3-Stage Monocular Pipeline & 50% Smaller App Bundle
+- **🎬 動画 AI 彩色・ネガポジ反転・NAFNet 正式対応 & 動き適応時間クロマ EMA**: 動画 2D→3D 変換時に DDColor AI 彩色・ネガポジ反転・NAFNet 光学デブラーを正式サポートし、動き適応型時間クロマ EMA 平滑化で色チラつきとゴーストを抑制。
+- **⚡️ 単眼ファースト 3 段キャッシュパイプライン & 復元前立体比較**: 単眼側で復元・彩色を行ってから DIBR 合成する 3 段キャッシュ構成・復元前立体比較・動画ガードレールを実装。
+- **🧩 3 タブ純化・UI 統一・アプリサイズ半減**: 台紙 UI を撤去して 3 タブ構成へ純化し、ウェルカム画面・右寄せインスペクターツールバー・光学レチクル背景を統一。Core ML モデル二重同梱を解消し `.app` サイズを約 2.0 GB → 約 1.0 GB へ軽量化。
 
 - **🧠 9 On-Device Core ML Depth Engines (Cross-App Shared)**: Apple Depth Pro 2 (Small / Base / Large), Apple Depth Pro, MoGe-2 (ViT-B / ViT-L), Depth Anything 3, and Depth Anything V2 (Large / Small).
 - **⚡️ LaMa AI Clean-Plate Metal DIBR**: Forward Z-buffer Metal warping with LaMa background clean-plate inpainting and automatic occlusion border cropping.

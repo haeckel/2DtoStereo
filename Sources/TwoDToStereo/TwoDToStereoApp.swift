@@ -9,7 +9,7 @@ extension AboutBrandInfo {
         badgeLetter: "2",
         subtitleKey: nil,
         engineTagline: "2D Photo & Video to Stereoscopic 3D / Spatial Media Studio",
-        fallbackVersion: "0.1.0",
+        fallbackVersion: "0.1.1",
         fallbackBuild: "1",
         websiteURL: URL(string: "https://2dtostereo.p-media.jp/"),
         websiteLabel: "2dtostereo.p-media.jp",
@@ -25,7 +25,7 @@ extension StudioUpdateBrandConfig {
         bundleIdentifier: "jp.p-media.2DtoStereo",
         updateJsonURL: URL(string: "https://2dtostereo.p-media.jp/update.json")!,
         websiteURL: URL(string: "https://2dtostereo.p-media.jp")!,
-        fallbackVersion: "0.1.0",
+        fallbackVersion: "0.1.1",
         skippedVersionDefaultsKey: "2DtoStereo_SkippedVersion",
         defaultDMGFileName: "2DtoStereo.dmg"
     )
