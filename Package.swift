@@ -25,15 +25,17 @@ let package = Package(
                 "StereoCore"
             ],
             path: "Sources/TwoDToStereo",
+            exclude: [
+                "Resources/NAFNetDeblur.mlmodelc",
+                "Resources/StereoColorizer.mlmodelc"
+            ],
             resources: [
                 .process("Resources/Assets.xcassets"),
                 .process("Resources/WelcomeIcon.png"),
                 .process("Resources/help_ja.html"),
                 .process("Resources/help_en.html"),
                 .process("Resources/ja.lproj"),
-                .process("Resources/en.lproj"),
-                .copy("Resources/NAFNetDeblur.mlmodelc"),
-                .copy("Resources/StereoColorizer.mlmodelc")
+                .process("Resources/en.lproj")
             ],
             cSettings: [
                 .define("ACCELERATE_NEW_LAPACK", to: "1"),

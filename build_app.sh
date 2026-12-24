@@ -31,19 +31,25 @@ chmod +x "${APP_BUNDLE}/Contents/MacOS/${APP_NAME}"
 cp "${SCRIPT_DIR}/Info.plist" "${APP_BUNDLE}/Contents/Info.plist"
 printf "APPL????" > "${APP_BUNDLE}/Contents/PkgInfo"
 
-echo "[3/5] Copying resources and Core ML models..."
-cp -R "${RES_SRC}/NAFNetDeblur.mlmodelc" "${APP_BUNDLE}/Contents/Resources/"
-cp -R "${RES_SRC}/StereoColorizer.mlmodelc" "${APP_BUNDLE}/Contents/Resources/"
+echo "[3/5] Copying resources and Core ML models (single copy in Contents/Resources)..."
+if [[ -d "${RES_SRC}/NAFNetDeblur.mlmodelc" ]]; then
+  cp -R "${RES_SRC}/NAFNetDeblur.mlmodelc" "${APP_BUNDLE}/Contents/Resources/"
+fi
+if [[ -d "${RES_SRC}/StereoColorizer.mlmodelc" ]]; then
+  cp -R "${RES_SRC}/StereoColorizer.mlmodelc" "${APP_BUNDLE}/Contents/Resources/"
+fi
 cp "${RES_SRC}/WelcomeIcon.png" "${APP_BUNDLE}/Contents/Resources/"
 cp "${RES_SRC}/help_ja.html" "${APP_BUNDLE}/Contents/Resources/"
 cp "${RES_SRC}/help_en.html" "${APP_BUNDLE}/Contents/Resources/"
 cp -R "${RES_SRC}/ja.lproj" "${APP_BUNDLE}/Contents/Resources/"
 cp -R "${RES_SRC}/en.lproj" "${APP_BUNDLE}/Contents/Resources/"
 
-# SwiftPM resource bundles (if generated alongside executable)
+# SwiftPM resource bundles (if generated alongside executable; strip any stale duplicate .mlmodelc)
 for bundle in "${BIN_DIR}"/*.bundle; do
   if [[ -d "${bundle}" ]]; then
-    cp -R "${bundle}" "${APP_BUNDLE}/Contents/Resources/"
+    BUNDLE_DEST="${APP_BUNDLE}/Contents/Resources/$(basename "${bundle}")"
+    cp -R "${bundle}" "${BUNDLE_DEST}"
+    rm -rf "${BUNDLE_DEST}/NAFNetDeblur.mlmodelc" "${BUNDLE_DEST}/StereoColorizer.mlmodelc"
   fi
 done
 
