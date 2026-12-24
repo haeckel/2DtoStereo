@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>2DtoStereo Manual</title>
+<style>
+  :root {
+    --bg: #0B0D12;
+    --surface: #131722;
+    --border: rgba(255,255,255,0.1);
+    --text: #E5E9F0;
+    --muted: #9BA3B4;
+    --accent: #38BDF8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 34px;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.65; font-size: 14px;
+  }
+  h1 { font-size: 26px; margin: 0 0 8px; color: #fff; }
+  h2 { font-size: 18px; margin: 28px 0 12px; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.45);
+    color: var(--accent); font-size: 11px; font-weight: 700; margin-right: 6px;
+  }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px 18px; margin: 12px 0;
+  }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  th, td { border-bottom: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+  th { color: var(--muted); font-size: 12px; }
+  kbd {
+    display: inline-block; padding: 2px 6px; border-radius: 5px;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
+    font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px;
+  }
+  code {
+    background: rgba(56,189,248,0.12); color: #BAE6FD;
+    padding: 1px 5px; border-radius: 4px; font-size: 12.5px;
+  }
+</style>
+</head>
+<body>
+  <div>
+    <span class="badge">v0.1.0</span>
+    <span class="badge">StereoStudio Labs</span>
+    <span class="badge">Apple Silicon Native</span>
+  </div>
+  <h1>2DtoStereo User Guide</h1>
+  <p style="color:var(--muted);">
+    <strong>2DtoStereo</strong> is a native macOS Apple Silicon studio for converting 2D photographs and 2D videos into stereoscopic 3D and Apple Vision Pro Spatial Photos / Spatial Videos (MV-HEVC) using 9 on-device Core ML depth models and LaMa clean-plate Metal DIBR.
+  </p>
+
+  <h2>1. Quick Start</h2>
+  <div class="card">
+    <ol>
+      <li><strong>Open Media or Workspace Folder</strong>: Drag and drop 2D photos (JPG/PNG/HEIC/TIFF/WebP/AVIF/JXL) or 2D videos (MP4/MOV/M4V), or press <kbd>⇧</kbd><kbd>⌘</kbd><kbd>O</kbd> to browse a workspace folder.</li>
+      <li><strong>Install AI Depth Models</strong>: Open Preferences (<kbd>⌘</kbd><kbd>,</kbd> → AI Models) to download Core ML depth engines on demand. Models already installed for ViewStereo, DepthStereo, PanorStereo, or SplatStereo are automatically shared.</li>
+      <li><strong>Fine-Tune Depth &amp; Window</strong>: Adjust <em>Stereo Base (%)</em>, <em>Depth Offset</em>, and <em>Depth Gamma</em> in <code>Tab 0 (2D→3D)</code>. Videos support Depth Pro 2 stateful temporal inference, EMA smoothing, scene cut detection, HDR preservation, and SBS single-eye salvage.</li>
+      <li><strong>Export &amp; Batch Convert</strong>: Press <kbd>⌘</kbd><kbd>E</kbd> for single export, or <kbd>⇧</kbd><kbd>⌘</kbd><kbd>B</kbd> to batch-convert both <strong>photos and videos</strong> in a unified queue.</li>
+    </ol>
+  </div>
+
+  <h2>2. 3-Tab Studio Inspector</h2>
+  <div class="card">
+    <ul>
+      <li><strong>Tab 0 (⌥⌘1): 2D→3D &amp; Stereo Window</strong> — AI depth engine selector, Stereo Base, Depth Offset, Depth Gamma, LaMa clean-plate DIBR, auto-crop borders, disparity budget meter, and video temporal/HDR/SBS salvage controls.</li>
+      <li><strong>Tab 1 (⌥⌘2): Restore &amp; Colorize</strong> — Print tone presets, auto-levels, CLAHE local contrast, negative/positive inversion (<kbd>I</kbd>), on-device NAFNet-GoPro AI optical deblur, and DDColor AI colorization (Natural AI Full Color / 1890s Hand-Tinted Watercolor).</li>
+      <li><strong>Tab 2 (⌥⌘3): Export &amp; Photo/Video Batch</strong> — 10 photo formats, 9 video formats (including MV-HEVC Spatial Video), 16-bit Depth &amp; RGB+D export, unified photo &amp; video batch conversion, Apple Photos spatial delivery, and Send to Studio handoff.</li>
+    </ul>
+  </div>
+
+  <h2>3. Keyboard Shortcuts</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>Shortcut</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td><kbd>⌘</kbd> <kbd>O</kbd> / <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>O</kbd></td><td>Open Media / Open Workspace Folder</td></tr>
+        <tr><td><kbd>⌘</kbd> <kbd>E</kbd> / <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>B</kbd></td><td>Export / Batch Convert Photos &amp; Videos</td></tr>
+        <tr><td><kbd>⌘</kbd> <kbd>1</kbd> – <kbd>⌘</kbd> <kbd>8</kbd></td><td>Switch View Mode (SBS / LR·RL / Dubois / Color / Gray / Polarized / 2D / Depth Map)</td></tr>
+        <tr><td><kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>1</kbd> – <kbd>3</kbd></td><td>Jump to Inspector Tab 0 – Tab 2</td></tr>
+        <tr><td><kbd>X</kbd> / <kbd>I</kbd></td><td>Swap Left/Right / Invert Negative</td></tr>
+        <tr><td><kbd>←</kbd> / <kbd>→</kbd> / <kbd>Space</kbd></td><td>Previous / Next Item / Play &amp; Pause Video</td></tr>
+        <tr><td><kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>S</kbd></td><td>Start Full-Screen Stereo Slideshow</td></tr>
+        <tr><td><kbd>⌘</kbd> <kbd>S</kbd></td><td>Save Non-Destructive Sidecar (<code>.tstereo</code>)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>

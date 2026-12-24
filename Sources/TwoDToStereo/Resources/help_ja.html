@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>2DtoStereo マニュアル</title>
+<style>
+  :root {
+    --bg: #0B0D12;
+    --surface: #131722;
+    --border: rgba(255,255,255,0.1);
+    --text: #E5E9F0;
+    --muted: #9BA3B4;
+    --accent: #38BDF8;
+    --accent-strong: #2E90FA;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 34px;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+    line-height: 1.65; font-size: 14px;
+  }
+  h1 { font-size: 26px; margin: 0 0 8px; color: #fff; }
+  h2 { font-size: 18px; margin: 28px 0 12px; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  h3 { font-size: 15px; margin: 16px 0 6px; color: #fff; }
+  p, li { color: var(--text); }
+  .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.45);
+    color: var(--accent); font-size: 11px; font-weight: 700; margin-right: 6px;
+  }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px 18px; margin: 12px 0;
+  }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  th, td { border-bottom: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+  th { color: var(--muted); font-size: 12px; }
+  kbd {
+    display: inline-block; padding: 2px 6px; border-radius: 5px;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
+    font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px;
+  }
+  code {
+    background: rgba(56,189,248,0.12); color: #BAE6FD;
+    padding: 1px 5px; border-radius: 4px; font-size: 12.5px;
+  }
+</style>
+</head>
+<body>
+  <div>
+    <span class="badge">v0.1.0</span>
+    <span class="badge">StereoStudio Labs</span>
+    <span class="badge">Apple Silicon Native</span>
+  </div>
+  <h1>2DtoStereo ユーザーガイド</h1>
+  <p style="color:var(--muted);">
+    <strong>2DtoStereo</strong> は、通常の 2D 写真および 2D 動画を 100% オンデバイス AI 深度推定（全9種 Core ML モデル）＋ LaMa AI クリーンプレート補完 Metal DIBR により、Apple Vision Pro 空間写真／空間ビデオ（MV-HEVC）・Side-by-Side・アナグリフ等へ一括変換する macOS ネイティブスタジオです。
+  </p>
+
+  <h2>1. クイックスタート</h2>
+  <div class="card">
+    <ol>
+      <li><strong>ファイルまたはフォルダを開く</strong>：ウィンドウへ 2D 写真（JPG/PNG/HEIC/TIFF/WebP/AVIF/JXL）や 2D 動画（MP4/MOV/M4V）をドラッグ＆ドロップするか、<kbd>⇧</kbd><kbd>⌘</kbd><kbd>O</kbd> で作業フォルダを開きます。</li>
+      <li><strong>AI 深度モデルの準備</strong>：<kbd>⌘</kbd><kbd>,</kbd>（設定 → AIモデル）から好みの深度エンジンをダウンロードします。既に ViewStereo / DepthStereo / PanorStereo / SplatStereo に導入済みのモデルは自動共有されます。</li>
+      <li><strong>リアルタイム調整</strong>：右インスペクターの <code>Tab 0 (2D→3D)</code> で <em>Stereo Base (%)</em>・<em>Depth Offset</em>・<em>Depth Gamma</em> を調整します。動画の場合は Depth Pro 2 Stateful 推論・時間平滑化・自動カット検出が利用できます。</li>
+      <li><strong>書き出し・一括変換</strong>：<kbd>⌘</kbd><kbd>E</kbd> で単体書き出し、<kbd>⇧</kbd><kbd>⌘</kbd><kbd>B</kbd> でフォルダ／選択中の <strong>写真＆動画を一括バッチ変換</strong> します。</li>
+    </ol>
+  </div>
+
+  <h2>2. 3タブ・インスペクター構成</h2>
+  <div class="card">
+    <ul>
+      <li><strong>Tab 0（⌥⌘1）：2D→3D 変換＆ステレオウィンドウ</strong> — AI 深度エンジン選択、Stereo Base、Depth Offset、Depth Gamma、LaMa クリーンプレート補完、自動クロップ、視差予算メーター、動画用 SBS 片眼抽出・時間平滑化・HDR 保持・カット検出。</li>
+      <li><strong>Tab 1（⌥⌘2）：復元・彩色</strong> — 1860s アルビューメン・1890s ウォームシルバー等のプリントトーン、自動レベル補正、CLAHE 局所コントラスト、ネガポジ反転（<kbd>I</kbd>）、NAFNet-GoPro AI 光学デブラー（葉・質感保護）、および DDColor AI 彩色（フルカラー AI 彩色 / 1890s 水彩手彩色）。</li>
+      <li><strong>Tab 2（⌥⌘3）：書き出し＆写真/動画一括バッチ</strong> — 静止画 10 形式（Spatial Photo HEIC / SBS / LR·RL / Dubois / Color・Gray Anaglyph / Polarized / Separate L·R / MPO / 2D）、動画 9 形式（Spatial Video MV-HEVC / SBS / Anaglyph 等）、16-bit 深度＆RGB+D 書き出し、写真＆動画一括バッチ処理、Apple「写真」空間配信、Send to Studio。</li>
+    </ul>
+  </div>
+
+  <h2>3. キーボードショートカット</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>ショートカット</th><th>機能</th></tr></thead>
+      <tbody>
+        <tr><td><kbd>⌘</kbd> <kbd>O</kbd> / <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>O</kbd></td><td>写真・動画を開く / 作業フォルダを開く</td></tr>
+        <tr><td><kbd>⌘</kbd> <kbd>E</kbd> / <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>B</kbd></td><td>書き出し / 選択項目・フォルダを一括バッチ変換（写真＋動画）</td></tr>
+        <tr><td><kbd>⌘</kbd> <kbd>1</kbd> 〜 <kbd>⌘</kbd> <kbd>8</kbd></td><td>表示切替（SBS / LR·RL / Dubois / Color / Gray / Polarized / 2D / 深度マップ）</td></tr>
+        <tr><td><kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>1</kbd> 〜 <kbd>3</kbd></td><td>インスペクター Tab 0 〜 Tab 2 へ切替</td></tr>
+        <tr><td><kbd>X</kbd> / <kbd>I</kbd></td><td>左右スワップ / ネガ・ポジ反転</td></tr>
+        <tr><td><kbd>←</kbd> / <kbd>→</kbd> / <kbd>Space</kbd></td><td>前後のアイテム / 動画再生・一時停止</td></tr>
+        <tr><td><kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>S</kbd></td><td>フルスクリーン・ステレオスライドショー開始</td></tr>
+        <tr><td><kbd>⌘</kbd> <kbd>S</kbd></td><td>非破壊サイドカー（<code>.tstereo</code>）＆設定保存</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>4. 非破壊ライブラリ＆エコシステム連携</h2>
+  <div class="card">
+    <p>すべての調整パラメータとプレビューキャッシュは集中ライブラリ（<code>~/Pictures/2DtoStereo Library.2dslib</code>）またはサイドカー（<code>.tstereo</code>）に非破壊保存され、元の写真・動画ファイルは一切変更されません。また、ツールバーから Apple「写真」アプリへの空間配信や、<strong>SplatStereo / DepthStereo / PanorStereo / ViewStereo</strong> への直接ハンドオフ（Send to Studio）に対応しています。</p>
+  </div>
+</body>
+</html>

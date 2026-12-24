@@ -1,0 +1,39 @@
+# macOS
+.DS_Store
+
+# Xcode
+build/
+DerivedData/
+*.pbxuser
+!default.pbxuser
+*.mode1v3
+!default.mode1v3
+*.mode2v3
+!default.mode2v3
+*.perspectivev3
+!default.perspectivev3
+*.xcuserdata
+xcuserdata/
+*.xccheckout
+*.moved-aside
+*.hmap
+*.ipa
+*.xcuserstate
+
+# Swift PM
+.build/
+.swiftpm/
+Package.resolved
+
+# Build & Distribution
+2DtoStereo.app/
+*.dmg
+*.log
+
+# Local Test Data & Output
+2DtoStereo_Output/
+学習用データ*/
+
+# Large Core ML Models (excluded from Git; bundled locally at build time)
+Sources/TwoDToStereo/Resources/StereoColorizer.mlmodelc/
+Sources/TwoDToStereo/Resources/NAFNetDeblur.mlmodelc/

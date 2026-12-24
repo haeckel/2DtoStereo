@@ -1,0 +1,432 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 60;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		T20100000000000000000001 /* TwoDToStereoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = T20200000000000000000001 /* TwoDToStereoApp.swift */; };
+		T20100000000000000000002 /* BundleAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = T20200000000000000000002 /* BundleAccess.swift */; };
+		T20100000000000000000003 /* SlideshowManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = T20200000000000000000003 /* SlideshowManager.swift */; };
+		T20100000000000000000006 /* StereoImageComposer.swift in Sources */ = {isa = PBXBuildFile; fileRef = T20200000000000000000006 /* StereoImageComposer.swift */; };
+		T20100000000000000000007 /* StereoImageIO.swift in Sources */ = {isa = PBXBuildFile; fileRef = T20200000000000000000007 /* StereoImageIO.swift */; };
+		T20100000000000000000008 /* StereoVideoPlaybackCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = T20200000000000000000008 /* StereoVideoPlaybackCoordinator.swift */; };
+		T20100000000000000000009 /* StereoVintageRestorationEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = T20200000000000000000009 /* StereoVintageRestorationEngine.swift */; };
+		T20100000000000000000010 /* StereoWindowOptimizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = T20200000000000000000010 /* StereoWindowOptimizer.swift */; };
+		T20100000000000000000011 /* TwoDToStereoBatchProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = T20200000000000000000011 /* TwoDToStereoBatchProcessor.swift */; };
+		T20100000000000000000012 /* TwoDToStereoDepthSynthesizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = T20200000000000000000012 /* TwoDToStereoDepthSynthesizer.swift */; };
+		T20100000000000000000013 /* TwoDToStereoDomainTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = T20200000000000000000013 /* TwoDToStereoDomainTypes.swift */; };
+		T20100000000000000000014 /* TwoDToStereoPersistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = T20200000000000000000014 /* TwoDToStereoPersistence.swift */; };
+		T20100000000000000000015 /* TwoDToStereoSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = T20200000000000000000015 /* TwoDToStereoSettings.swift */; };
+		T20100000000000000000016 /* TwoDToStereoVideoProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = T20200000000000000000016 /* TwoDToStereoVideoProcessor.swift */; };
+		T20100000000000000000017 /* TwoDToStereoViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = T20200000000000000000017 /* TwoDToStereoViewModel.swift */; };
+		T20100000000000000000018 /* WorkspaceBrowserModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = T20200000000000000000018 /* WorkspaceBrowserModels.swift */; };
+		T20100000000000000000019 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = T20200000000000000000019 /* ContentView.swift */; };
+		T20100000000000000000020 /* TwoDToStereoInspectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = T20200000000000000000020 /* TwoDToStereoInspectorView.swift */; };
+		T20100000000000000000021 /* TwoDToStereoSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = T20200000000000000000021 /* TwoDToStereoSettingsView.swift */; };
+		T20100000000000000000022 /* WorkspaceFileBrowserView.swift in Sources */ = {isa = PBXBuildFile; fileRef = T20200000000000000000022 /* WorkspaceFileBrowserView.swift */; };
+		T20100000000000000000023 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = T20200000000000000000023 /* Assets.xcassets */; };
+		T20100000000000000000024 /* WelcomeIcon.png in Resources */ = {isa = PBXBuildFile; fileRef = T20200000000000000000024 /* WelcomeIcon.png */; };
+		T20100000000000000000025 /* help_ja.html in Resources */ = {isa = PBXBuildFile; fileRef = T20200000000000000000025 /* help_ja.html */; };
+		T20100000000000000000026 /* help_en.html in Resources */ = {isa = PBXBuildFile; fileRef = T20200000000000000000026 /* help_en.html */; };
+		T20100000000000000000027 /* NAFNetDeblur.mlmodelc in Resources */ = {isa = PBXBuildFile; fileRef = T20200000000000000000027 /* NAFNetDeblur.mlmodelc */; };
+		T20100000000000000000028 /* StereoColorizer.mlmodelc in Resources */ = {isa = PBXBuildFile; fileRef = T20200000000000000000028 /* StereoColorizer.mlmodelc */; };
+		T20100000000000000000900 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = T20200000000000000000900 /* Localizable.strings */; };
+		T20100000000000000000950 /* StereoStudioCore in Frameworks */ = {isa = PBXBuildFile; productRef = T20800000000000000000001 /* StereoStudioCore */; };
+		T20100000000000000000951 /* StereoCore in Frameworks */ = {isa = PBXBuildFile; productRef = T20800000000000000000002 /* StereoCore */; };
+		T20100000000000000000101 /* StudioUIStyles.swift in Sources */ = {isa = PBXBuildFile; fileRef = T20200000000000000000101 /* StudioUIStyles.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		T20200000000000000000001 /* TwoDToStereoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TwoDToStereoApp.swift; sourceTree = "<group>"; };
+		T20200000000000000000002 /* BundleAccess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BundleAccess.swift; sourceTree = "<group>"; };
+		T20200000000000000000003 /* SlideshowManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlideshowManager.swift; sourceTree = "<group>"; };
+		T20200000000000000000006 /* StereoImageComposer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StereoImageComposer.swift; sourceTree = "<group>"; };
+		T20200000000000000000007 /* StereoImageIO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StereoImageIO.swift; sourceTree = "<group>"; };
+		T20200000000000000000008 /* StereoVideoPlaybackCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StereoVideoPlaybackCoordinator.swift; sourceTree = "<group>"; };
+		T20200000000000000000009 /* StereoVintageRestorationEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StereoVintageRestorationEngine.swift; sourceTree = "<group>"; };
+		T20200000000000000000010 /* StereoWindowOptimizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StereoWindowOptimizer.swift; sourceTree = "<group>"; };
+		T20200000000000000000011 /* TwoDToStereoBatchProcessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TwoDToStereoBatchProcessor.swift; sourceTree = "<group>"; };
+		T20200000000000000000012 /* TwoDToStereoDepthSynthesizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TwoDToStereoDepthSynthesizer.swift; sourceTree = "<group>"; };
+		T20200000000000000000013 /* TwoDToStereoDomainTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TwoDToStereoDomainTypes.swift; sourceTree = "<group>"; };
+		T20200000000000000000014 /* TwoDToStereoPersistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TwoDToStereoPersistence.swift; sourceTree = "<group>"; };
+		T20200000000000000000015 /* TwoDToStereoSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TwoDToStereoSettings.swift; sourceTree = "<group>"; };
+		T20200000000000000000016 /* TwoDToStereoVideoProcessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TwoDToStereoVideoProcessor.swift; sourceTree = "<group>"; };
+		T20200000000000000000017 /* TwoDToStereoViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TwoDToStereoViewModel.swift; sourceTree = "<group>"; };
+		T20200000000000000000018 /* WorkspaceBrowserModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceBrowserModels.swift; sourceTree = "<group>"; };
+		T20200000000000000000019 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		T20200000000000000000020 /* TwoDToStereoInspectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TwoDToStereoInspectorView.swift; sourceTree = "<group>"; };
+		T20200000000000000000021 /* TwoDToStereoSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TwoDToStereoSettingsView.swift; sourceTree = "<group>"; };
+		T20200000000000000000022 /* WorkspaceFileBrowserView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceFileBrowserView.swift; sourceTree = "<group>"; };
+		T20200000000000000000023 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		T20200000000000000000024 /* WelcomeIcon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = WelcomeIcon.png; sourceTree = "<group>"; };
+		T20200000000000000000025 /* help_ja.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = help_ja.html; sourceTree = "<group>"; };
+		T20200000000000000000026 /* help_en.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = help_en.html; sourceTree = "<group>"; };
+		T20200000000000000000027 /* NAFNetDeblur.mlmodelc */ = {isa = PBXFileReference; lastKnownFileType = folder; path = NAFNetDeblur.mlmodelc; sourceTree = "<group>"; };
+		T20200000000000000000028 /* StereoColorizer.mlmodelc */ = {isa = PBXFileReference; lastKnownFileType = folder; path = StereoColorizer.mlmodelc; sourceTree = "<group>"; };
+		T20200000000000000000901 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/Localizable.strings; sourceTree = "<group>"; };
+		T20200000000000000000902 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		T20200000000000000000999 /* 2DtoStereo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = 2DtoStereo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		T20200000000000000000998 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		T20200000000000000000101 /* StudioUIStyles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioUIStyles.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		T20500000000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				T20100000000000000000950 /* StereoStudioCore in Frameworks */,
+				T20100000000000000000951 /* StereoCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		T20300000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				T20300000000000000000002 /* Sources */,
+				T20200000000000000000998 /* Info.plist */,
+				T20300000000000000000006 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		T20300000000000000000002 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				T20300000000000000000003 /* TwoDToStereo */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		T20300000000000000000003 /* TwoDToStereo */ = {
+			isa = PBXGroup;
+			children = (
+				T20200000000000000000001 /* TwoDToStereoApp.swift */,
+				T20300000000000000000004 /* Models */,
+				T20300000000000000000005 /* Views */,
+				T20300000000000000000007 /* Resources */,
+			);
+			path = TwoDToStereo;
+			sourceTree = "<group>";
+		};
+		T20300000000000000000004 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				T20200000000000000000002 /* BundleAccess.swift */,
+				T20200000000000000000003 /* SlideshowManager.swift */,
+				T20200000000000000000006 /* StereoImageComposer.swift */,
+				T20200000000000000000007 /* StereoImageIO.swift */,
+				T20200000000000000000008 /* StereoVideoPlaybackCoordinator.swift */,
+				T20200000000000000000009 /* StereoVintageRestorationEngine.swift */,
+				T20200000000000000000010 /* StereoWindowOptimizer.swift */,
+				T20200000000000000000011 /* TwoDToStereoBatchProcessor.swift */,
+				T20200000000000000000012 /* TwoDToStereoDepthSynthesizer.swift */,
+				T20200000000000000000013 /* TwoDToStereoDomainTypes.swift */,
+				T20200000000000000000014 /* TwoDToStereoPersistence.swift */,
+				T20200000000000000000015 /* TwoDToStereoSettings.swift */,
+				T20200000000000000000016 /* TwoDToStereoVideoProcessor.swift */,
+				T20200000000000000000017 /* TwoDToStereoViewModel.swift */,
+				T20200000000000000000018 /* WorkspaceBrowserModels.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		T20300000000000000000005 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				T20200000000000000000019 /* ContentView.swift */,
+				T20200000000000000000020 /* TwoDToStereoInspectorView.swift */,
+				T20200000000000000000021 /* TwoDToStereoSettingsView.swift */,
+				T20200000000000000000022 /* WorkspaceFileBrowserView.swift */,
+				T20200000000000000000101 /* StudioUIStyles.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		T20300000000000000000007 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				T20200000000000000000023 /* Assets.xcassets */,
+				T20200000000000000000024 /* WelcomeIcon.png */,
+				T20200000000000000000025 /* help_ja.html */,
+				T20200000000000000000026 /* help_en.html */,
+				T20200000000000000000027 /* NAFNetDeblur.mlmodelc */,
+				T20200000000000000000028 /* StereoColorizer.mlmodelc */,
+				T20200000000000000000900 /* Localizable.strings */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		T20300000000000000000006 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				T20200000000000000000999 /* 2DtoStereo.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		T20400000000000000000001 /* 2DtoStereo */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = T20900000000000000000002 /* Build configuration list for PBXNativeTarget "2DtoStereo" */;
+			buildPhases = (
+				T20500000000000000000002 /* Sources */,
+				T20500000000000000000001 /* Frameworks */,
+				T20500000000000000000003 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = 2DtoStereo;
+			packageProductDependencies = (
+				T20800000000000000000001 /* StereoStudioCore */,
+				T20800000000000000000002 /* StereoCore */,
+			);
+			productName = 2DtoStereo;
+			productReference = T20200000000000000000999 /* 2DtoStereo.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		T20600000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = T20900000000000000000001 /* Build configuration list for PBXProject "2DtoStereo" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = ja;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				ja,
+				en,
+				Base,
+			);
+			mainGroup = T20300000000000000000001;
+			packageReferences = (
+				T20700000000000000000001 /* XCLocalSwiftPackageReference "../StereoStudioCore" */,
+				T20700000000000000000002 /* XCLocalSwiftPackageReference "../stalign_src/Packages/StereoCore" */,
+			);
+			productRefGroup = T20300000000000000000006 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				T20400000000000000000001 /* 2DtoStereo */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		T20500000000000000000003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				T20100000000000000000023 /* Assets.xcassets in Resources */,
+				T20100000000000000000024 /* WelcomeIcon.png in Resources */,
+				T20100000000000000000025 /* help_ja.html in Resources */,
+				T20100000000000000000026 /* help_en.html in Resources */,
+				T20100000000000000000027 /* NAFNetDeblur.mlmodelc in Resources */,
+				T20100000000000000000028 /* StereoColorizer.mlmodelc in Resources */,
+				T20100000000000000000900 /* Localizable.strings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		T20500000000000000000002 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				T20100000000000000000001 /* TwoDToStereoApp.swift in Sources */,
+				T20100000000000000000002 /* BundleAccess.swift in Sources */,
+				T20100000000000000000003 /* SlideshowManager.swift in Sources */,
+				T20100000000000000000006 /* StereoImageComposer.swift in Sources */,
+				T20100000000000000000007 /* StereoImageIO.swift in Sources */,
+				T20100000000000000000008 /* StereoVideoPlaybackCoordinator.swift in Sources */,
+				T20100000000000000000009 /* StereoVintageRestorationEngine.swift in Sources */,
+				T20100000000000000000010 /* StereoWindowOptimizer.swift in Sources */,
+				T20100000000000000000011 /* TwoDToStereoBatchProcessor.swift in Sources */,
+				T20100000000000000000012 /* TwoDToStereoDepthSynthesizer.swift in Sources */,
+				T20100000000000000000013 /* TwoDToStereoDomainTypes.swift in Sources */,
+				T20100000000000000000014 /* TwoDToStereoPersistence.swift in Sources */,
+				T20100000000000000000015 /* TwoDToStereoSettings.swift in Sources */,
+				T20100000000000000000016 /* TwoDToStereoVideoProcessor.swift in Sources */,
+				T20100000000000000000017 /* TwoDToStereoViewModel.swift in Sources */,
+				T20100000000000000000018 /* WorkspaceBrowserModels.swift in Sources */,
+				T20100000000000000000019 /* ContentView.swift in Sources */,
+				T20100000000000000000020 /* TwoDToStereoInspectorView.swift in Sources */,
+				T20100000000000000000021 /* TwoDToStereoSettingsView.swift in Sources */,
+				T20100000000000000000022 /* WorkspaceFileBrowserView.swift in Sources */,
+				T20100000000000000000101 /* StudioUIStyles.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXVariantGroup section */
+		T20200000000000000000900 /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				T20200000000000000000901 /* ja */,
+				T20200000000000000000902 /* en */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		T20900000000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		T20900000000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		T20900000000000000000005 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS = NO;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = 2DtoStereo;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 StereoStudio Labs / P-Media. All rights reserved.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "空間写真および空間動画を「写真」アプリへ保存するためにアクセスを使用します。";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "jp.p-media.2DtoStereo";
+				PRODUCT_MODULE_NAME = TwoDToStereo;
+				PRODUCT_NAME = 2DtoStereo;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		T20900000000000000000006 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS = NO;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = 2DtoStereo;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 StereoStudio Labs / P-Media. All rights reserved.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "空間写真および空間動画を「写真」アプリへ保存するためにアクセスを使用します。";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "jp.p-media.2DtoStereo";
+				PRODUCT_MODULE_NAME = TwoDToStereo;
+				PRODUCT_NAME = 2DtoStereo;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		T20900000000000000000001 /* Build configuration list for PBXProject "2DtoStereo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				T20900000000000000000003 /* Debug */,
+				T20900000000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		T20900000000000000000002 /* Build configuration list for PBXNativeTarget "2DtoStereo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				T20900000000000000000005 /* Debug */,
+				T20900000000000000000006 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		T20700000000000000000001 /* XCLocalSwiftPackageReference "../StereoStudioCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../StereoStudioCore;
+		};
+		T20700000000000000000002 /* XCLocalSwiftPackageReference "../stalign_src/Packages/StereoCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../stalign_src/Packages/StereoCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		T20800000000000000000001 /* StereoStudioCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = T20700000000000000000001 /* XCLocalSwiftPackageReference "../StereoStudioCore" */;
+			productName = StereoStudioCore;
+		};
+		T20800000000000000000002 /* StereoCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = T20700000000000000000002 /* XCLocalSwiftPackageReference "../stalign_src/Packages/StereoCore" */;
+			productName = StereoCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = T20600000000000000000001 /* Project object */;
+}

@@ -1,0 +1,25 @@
+================================================================================
+2DtoStereo - Release Notes / リリースノート
+Version 0.1.0 (2026.12.23)
+================================================================================
+
+[ja]
+2DtoStereo v0.1.0 — 初回独立リリース
+- ViewStereo の 2D→3D 変換機能（写真・動画）を独立アプリとして再設計・構築。
+- 全9種 Core ML 深度モデル共有、LaMa AI クリーンプレート補完 Metal DIBR、
+  Apple Depth Pro 2 Stateful 動画推論（シーンカット検出・時間平滑化・HDR保持・
+  SBS片眼サルベージ）を搭載。
+- 写真・動画の両方を単一キューで順次処理する「写真＆動画一括バッチ変換」を新搭載。
+- 退色・階調復元、ネガポジ反転、NAFNet-GoPro AI 光学デブラー、DDColor AI 彩色を
+  「復元・彩色」タブへ集約。ステレオスライドショー、集中ライブラリ（.2dslib）、
+  非破壊サイドカー（.tstereo）、空間配信、Send to Studio をフル搭載。
+
+[en]
+2DtoStereo v0.1.0 — Initial Standalone Release
+- Spun off and re-architected the 2D-to-3D photo & video conversion studio from ViewStereo.
+- Full support for 9 shared Core ML depth models, LaMa Clean-Plate Metal DIBR, and
+  Apple Depth Pro 2 stateful video inference (auto cut detection, EMA smoothing, HDR, SBS salvage).
+- New unified Photo & Video batch conversion queue with cancellation and subfolder preservation.
+- Unified Restore & Colorize tab (tone restoration, negative inversion, NAFNet-GoPro AI deblur,
+  DDColor AI colorization), Full-Screen Stereo Slideshow, Central Library (.2dslib),
+  Non-Destructive Sidecars (.tstereo), Apple Photos Spatial Delivery, and Send to Studio.

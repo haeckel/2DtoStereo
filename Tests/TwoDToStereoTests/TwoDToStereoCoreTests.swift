@@ -1,0 +1,320 @@
+import Foundation
+import StereoCore
+import StereoStudioCore
+import XCTest
+@testable import TwoDToStereo
+
+final class TwoDToStereoCoreTests: XCTestCase {
+
+    // MARK: - 1. 3-Tab & 8-Mode Purification + Legacy StereoView Safe Fallback
+
+    @MainActor
+    func testLegacyStereoViewFallbackAnd3Tab8ModePurification() throws {
+        XCTAssertEqual(StereoDisplayMode.allCases.count, 8)
+        XCTAssertEqual(TwoDToStereoInspectorTab.allCases.count, 3)
+
+        // 旧 Int rawValue（0 = stereoviewCard, 1 = sbs, 2 = lrrl, ..., 8 = depthMap）のマイグレーション検証
+        XCTAssertEqual(StereoDisplayMode.resolvedFromLegacyRawValue(0), .sbs)
+        XCTAssertEqual(StereoDisplayMode.resolvedFromLegacyRawValue(1), .sbs)
+        XCTAssertEqual(StereoDisplayMode.resolvedFromLegacyRawValue(2), .lrrl)
+        XCTAssertEqual(StereoDisplayMode.resolvedFromLegacyRawValue(8), .depthMap)
+        XCTAssertEqual(StereoDisplayMode.resolvedFromLegacyRawValue(99), .sbs)
+
+        // 旧永続化キーからの安全フォールバック
+        XCTAssertEqual(StereoDisplayMode(persistenceKey: "stereoviewCard"), .sbs)
+        XCTAssertEqual(StereoDisplayMode(persistenceKey: "StereoView"), .sbs)
+        XCTAssertEqual(StereoDisplayMode(persistenceKey: "depthMap"), .depthMap)
+
+        // 出力形式の旧 Stereoview Card フォールバック（SBS へ安全移行）
+        XCTAssertEqual(StereoExportLayout.resolved(fromRaw: "Stereoview Card"), .sbs)
+        XCTAssertEqual(StereoVideoExportFormat.resolved(fromRaw: "Stereoview Card"), .sbs)
+        XCTAssertEqual(StereoExportLayout.resolved(fromRaw: "UnknownLayout"), .spatialPhoto)
+        XCTAssertEqual(StereoVideoExportFormat.resolved(fromRaw: "UnknownVideoLayout"), .spatialVideo)
+
+        // 2D 向け彩色モードのフィルタ（ペア専用 harmonizeExisting を除外）
+        XCTAssertEqual(StereoColorizationMode.supportedIn2DToStereo.count, 3)
+        XCTAssertFalse(StereoColorizationMode.supportedIn2DToStereo.contains(.harmonizeExisting))
+        XCTAssertEqual(StereoColorizationMode.harmonizeExisting.sanitizedFor2DToStereo, .off)
+        XCTAssertEqual(StereoColorizationMode.naturalAI.sanitizedFor2DToStereo, .naturalAI)
+
+        // 旧 JSON（台紙フィールド＋旧 Stereoview Card 出力＋harmonizeExisting を含む）の後方互換デコード
+        let legacyJSON = """
+        {
+          "virtualDepthBasePercent": 3.5,
+          "depthGamma": 1.15,
+          "cardTitle": "Legacy Card",
+          "cardMountPresetRaw": "1900s Keystone Dark",
+          "exportLayoutRaw": "Stereoview Card",
+          "videoExportFormatRaw": "Stereoview Card",
+          "colorModeRaw": "Harmonize Existing Hand-Tint"
+        }
+        """
+        let decoded = try JSONDecoder().decode(MediaItemRecipe.self, from: Data(legacyJSON.utf8))
+        XCTAssertEqual(decoded.virtualDepthBasePercent, 3.5)
+        XCTAssertEqual(decoded.colorOptions.mode, .off)
+
+        let vm = TwoDToStereoViewModel()
+        vm.applyRecipe(decoded, triggerRender: false)
+        XCTAssertEqual(vm.exportLayout, .sbs)
+        XCTAssertEqual(vm.videoExportFormat, .sbs)
+        XCTAssertEqual(vm.colorMode, .off)
+    }
+
+    // MARK: - 2. Workspace Scanner & Output Folder Exclusion
+
+    func testWorkspaceScannerDetectsPhotosAndVideosAndExcludesOutputFolder() throws {
+        let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("T2STest_\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: tmp, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tmp) }
+
+        let sub = tmp.appendingPathComponent("Trip", isDirectory: true)
+        let outDir = tmp.appendingPathComponent(WorkspaceScanner.defaultOutputFolderName, isDirectory: true)
+        try FileManager.default.createDirectory(at: sub, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
+
+        try Data([0xFF, 0xD8]).write(to: tmp.appendingPathComponent("a.jpg"))
+        try Data([0x00, 0x00]).write(to: sub.appendingPathComponent("b.mp4"))
+        try Data([0xFF, 0xD8]).write(to: outDir.appendingPathComponent("should_ignore.jpg"))
+
+        let nodes = WorkspaceScanner.scanDirectory(tmp)
+        let media = WorkspaceScanner.flattenMediaNodes(nodes, excludeOutputFolders: true)
+        XCTAssertEqual(media.count, 2)
+        XCTAssertTrue(media.contains { $0.displayName == "a.jpg" && $0.isPhoto })
+        XCTAssertTrue(media.contains { $0.displayName == "b.mp4" && $0.isVideo })
+        XCTAssertFalse(media.contains { $0.displayName == "should_ignore.jpg" })
+    }
+
+    // MARK: - 3. Unified Photo & Video Batch Filtering
+
+    func testUnifiedBatchFilteringAndOutputPathResolution() {
+        let root = URL(fileURLWithPath: "/tmp/input", isDirectory: true)
+        let outRoot = root.appendingPathComponent("2DtoStereo_Output", isDirectory: true)
+        let items = [
+            TwoDToStereoMediaItem(url: root.appendingPathComponent("p1.jpg"), kind: .photo, relativeSubpath: ""),
+            TwoDToStereoMediaItem(url: root.appendingPathComponent("sub/v1.mov"), kind: .video, relativeSubpath: "sub"),
+            TwoDToStereoMediaItem(url: root.appendingPathComponent("sub/p2.heic"), kind: .photo, relativeSubpath: "sub")
+        ]
+
+        let both = TwoDToStereoBatchProcessor.filterBatchItems(items, includeVideos: true)
+        XCTAssertEqual(both.count, 3)
+
+        let photosOnly = TwoDToStereoBatchProcessor.filterBatchItems(items, includeVideos: false)
+        XCTAssertEqual(photosOnly.count, 2)
+        XCTAssertTrue(photosOnly.allSatisfy { $0.kind == .photo })
+
+        let subOut = TwoDToStereoBatchProcessor.resolveOutputSubdirectory(for: items[1], outputRoot: outRoot, preserveSubfolders: true)
+        XCTAssertEqual(subOut.lastPathComponent, "sub")
+
+        let flatOut = TwoDToStereoBatchProcessor.resolveOutputSubdirectory(for: items[1], outputRoot: outRoot, preserveSubfolders: false)
+        XCTAssertEqual(flatOut.path, outRoot.path)
+    }
+
+    // MARK: - 4. Depth Window Optimization & Heatmap Rendering
+
+    func testDepthWindowSetupAndHeatmapGeneration() {
+        let dw = 32, dh = 24
+        var disp = [Float](repeating: 0, count: dw * dh)
+        for y in 0..<dh {
+            for x in 0..<dw {
+                // 中央手前・周辺奥の自然な深度勾配
+                let dx = (Float(x) / Float(dw - 1)) - 0.5
+                let dy = (Float(y) / Float(dh - 1)) - 0.5
+                disp[y * dw + x] = max(0.0, min(1.0, 1.0 - hypot(dx, dy) * 1.4))
+            }
+        }
+        let setup = StereoWindowOptimizer.computeDepthWindowSetup(
+            disparityMap: disp,
+            depthW: dw,
+            depthH: dh,
+            imageWidth: 640,
+            imageHeight: 480,
+            targetDisparityPercent: 3.0,
+            depthGamma: 1.0
+        )
+        XCTAssertGreaterThanOrEqual(setup.focusRatio, 0.0)
+        XCTAssertLessThanOrEqual(setup.focusRatio, 1.0)
+        XCTAssertFalse(setup.samples.isEmpty)
+
+        let heat = TwoDToStereoDepthSynthesizer.renderDepthHeatmapRGB(
+            disparityMap: disp,
+            depthW: dw,
+            depthH: dh,
+            targetWidth: 64,
+            targetHeight: 48,
+            depthGamma: 1.0
+        )
+        XCTAssertEqual(heat.count, 64 * 48 * 3)
+    }
+
+    // MARK: - 5. Persistence, Sidecar (.tstereo), and Undo/Redo
+
+    @MainActor
+    func testSidecarRoundTripAndUndoRedo() throws {
+        let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("T2SPersist_\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: tmp, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tmp) }
+
+        let imgURL = tmp.appendingPathComponent("sample.jpg")
+        try Data([0xFF, 0xD8]).write(to: imgURL)
+
+        var recipe = MediaItemRecipe()
+        recipe.virtualDepthBasePercent = 4.2
+        recipe.depthGamma = 1.35
+        recipe.isNegativeInverted = true
+        recipe.videoPreserveHDR = false
+
+        let savedURL = TwoDToStereoLibraryManager.shared.saveSidecar(recipe: recipe, for: imgURL)
+        XCTAssertNotNil(savedURL)
+        XCTAssertEqual(savedURL?.pathExtension, "tstereo")
+
+        let loaded = TwoDToStereoLibraryManager.shared.loadSidecar(for: imgURL)
+        XCTAssertEqual(loaded?.virtualDepthBasePercent, 4.2)
+        XCTAssertEqual(loaded?.depthGamma, 1.35)
+        XCTAssertEqual(loaded?.isNegativeInverted, true)
+        XCTAssertEqual(loaded?.videoPreserveHDR, false)
+
+        // Undo / Redo テスト
+        let undo = StereoRecipeUndoController()
+        let initial = MediaItemRecipe()
+        _ = undo.push(initial, actionName: "Base")
+        var current = recipe
+        let afterUndo = undo.performUndo(currentSnapshot: current) { restored in
+            current = restored
+        }
+        XCTAssertEqual(current.virtualDepthBasePercent, 3.0)
+        XCTAssertEqual(afterUndo?.canRedo, true)
+
+        _ = undo.performRedo(currentSnapshot: current) { restored in
+            current = restored
+        }
+        XCTAssertEqual(current.virtualDepthBasePercent, 4.2)
+    }
+
+    // MARK: - 6. 16-bit Depth Export
+
+    func testDepth16Export() throws {
+        let tmpDepth = FileManager.default.temporaryDirectory.appendingPathComponent("test_depth16_\(UUID().uuidString).png")
+        defer { try? FileManager.default.removeItem(at: tmpDepth) }
+        let disp = [Float](repeating: 0.5, count: 32 * 32)
+        XCTAssertTrue(StereoImageIO.saveDepth16PNG(disparityMap: disp, width: 32, height: 32, to: tmpDepth))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: tmpDepth.path))
+    }
+
+    // MARK: - 7. Regression: Batch Persistence of Per-Item Settings & Reload Restoration
+
+    @MainActor
+    func testBatchPersistsPerItemRecipesToFolderSettingsAndRestoresOnReload() async throws {
+        let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("T2SBatchPersist_\(UUID().uuidString)", isDirectory: true)
+        let libRoot = FileManager.default.temporaryDirectory.appendingPathComponent("T2SLib_\(UUID().uuidString).2dslib", isDirectory: true)
+        try FileManager.default.createDirectory(at: tmp, withIntermediateDirectories: true)
+        defer {
+            try? FileManager.default.removeItem(at: tmp)
+            try? FileManager.default.removeItem(at: libRoot)
+        }
+
+        // テスト用の2D写真2枚を生成（日本語ファイル名を含む）
+        let img1 = tmp.appendingPathComponent("風景_01.png")
+        let img2 = tmp.appendingPathComponent("風景_02.png")
+        let rgb = [UInt8](repeating: 128, count: 64 * 64 * 3)
+        XCTAssertTrue(StereoImageIO.saveRGB(rgb, width: 64, height: 64, to: img1, type: .png))
+        XCTAssertTrue(StereoImageIO.saveRGB(rgb, width: 64, height: 64, to: img2, type: .png))
+
+        let lib = TwoDToStereoLibraryManager.shared
+        let prevLibURL = lib.libraryRootURL
+        let prevUseCentral = lib.useCentralLibrary
+        lib.useCentralLibrary = true
+        lib.libraryRootURL = libRoot
+        defer {
+            lib.libraryRootURL = prevLibURL
+            lib.useCentralLibrary = prevUseCentral
+        }
+
+        let items = [
+            TwoDToStereoMediaItem(url: img1, kind: .photo),
+            TwoDToStereoMediaItem(url: img2, kind: .photo)
+        ]
+        var defaultRecipe = MediaItemRecipe()
+        defaultRecipe.virtualDepthBasePercent = 3.8
+        defaultRecipe.depthGamma = 1.25
+        defaultRecipe.autoLevelStrength = 0.25
+
+        var customForSecond = defaultRecipe
+        customForSecond.virtualDepthBasePercent = 4.6
+        customForSecond.isSwapped = true
+
+        let config = TwoDToStereoBatchProcessor.BatchExportConfig(
+            outputRootURL: tmp.appendingPathComponent(WorkspaceScanner.defaultOutputFolderName, isDirectory: true),
+            preserveSubfolders: true,
+            includeVideos: true,
+            preferredEngine: .depthAnythingV2Small,
+            photoLayout: .sbs,
+            photoFormat: .png,
+            videoFormat: .spatialVideo,
+            defaultRecipe: defaultRecipe,
+            perItemRecipes: [TwoDToStereoLibraryManager.normalizedItemKey(for: img2): customForSecond],
+            releaseModelsAfterBatch: false
+        )
+
+        var savedDoc = WorkspaceFolderSettingsDocument()
+        let summary = await TwoDToStereoBatchProcessor.runBatch(
+            items: items,
+            config: config,
+            shouldCancel: { false },
+            onItemStatus: { _, _ in },
+            onProgress: { _ in },
+            onItemCompleted: { item, applied in
+                let key = TwoDToStereoLibraryManager.normalizedItemKey(for: item.url)
+                savedDoc.items[key] = applied
+                lib.saveFolderSettings(savedDoc, for: tmp)
+            }
+        )
+
+        XCTAssertEqual(summary.succeededPhotos, 2)
+        XCTAssertEqual(summary.failedCount, 0)
+
+        // ディスクから再読み込みして2枚それぞれの設定・完了状態が保存されていることを検証
+        let reloaded = lib.loadFolderSettings(for: tmp)
+        let r1 = TwoDToStereoLibraryManager.recipe(for: img1, in: reloaded)
+        let r2 = TwoDToStereoLibraryManager.recipe(for: img2, in: reloaded)
+        XCTAssertNotNil(r1)
+        XCTAssertNotNil(r2)
+        XCTAssertEqual(r1?.isProcessed, true)
+        XCTAssertEqual(r2?.isProcessed, true)
+        XCTAssertEqual(r1?.virtualDepthBasePercent, 3.8)
+        XCTAssertEqual(r2?.virtualDepthBasePercent, 4.6)
+        XCTAssertEqual(r2?.isSwapped, true)
+        XCTAssertEqual(r1?.exportLayoutRaw, StereoExportLayout.sbs.rawValue)
+        XCTAssertEqual(r1?.depthEngineRaw, StudioDepthEngine.depthAnythingV2Small.rawValue)
+    }
+
+    // MARK: - 8. Regression: New Session (resetToInitialState) Clears Selection & Telemetry
+
+    @MainActor
+    func testResetToInitialStateClearsSelectionAndTelemetry() {
+        let vm = TwoDToStereoViewModel()
+        vm.currentMediaURL = URL(fileURLWithPath: "/tmp/sample.jpg")
+        vm.currentSourceName = "sample.jpg"
+        vm.activeItemID = "/tmp/sample.jpg"
+        vm.selectedNodeIDs = ["/tmp/sample.jpg"]
+        vm.lastImageWidth = 4032
+        vm.lastImageHeight = 3024
+        vm.lastDepthInferenceMs = 9889.0
+        vm.activeDepthEngineLabel = "Depth Pro (1536px)"
+        vm.nearParallaxPercent = -0.8
+        vm.farParallaxPercent = 2.2
+        vm.isComparingBefore = true
+
+        vm.resetToInitialState()
+
+        XCTAssertNil(vm.currentMediaURL)
+        XCTAssertNil(vm.activeItemID)
+        XCTAssertTrue(vm.selectedNodeIDs.isEmpty)
+        XCTAssertEqual(vm.lastImageWidth, 0)
+        XCTAssertEqual(vm.lastImageHeight, 0)
+        XCTAssertEqual(vm.lastDepthInferenceMs, 0.0)
+        XCTAssertEqual(vm.activeDepthEngineLabel, "")
+        XCTAssertEqual(vm.nearParallaxPercent, 0.0)
+        XCTAssertEqual(vm.farParallaxPercent, 0.0)
+        XCTAssertFalse(vm.isComparingBefore)
+    }
+}
