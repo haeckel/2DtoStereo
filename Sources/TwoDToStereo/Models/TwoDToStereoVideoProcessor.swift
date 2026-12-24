@@ -128,6 +128,7 @@ public final class TwoDToStereoVideoProcessor: @unchecked Sendable {
         lockDepthRange: Bool,
         autoCutDetection: Bool,
         isSwapped: Bool,
+        isNegativeInverted: Bool = false,
         inputSource: VideoInputStereoSource = .full2D,
         preserveHDR: Bool = false,
         toneOptions: VintageRestorationOptions = VintageRestorationOptions(),
@@ -292,6 +293,7 @@ public final class TwoDToStereoVideoProcessor: @unchecked Sendable {
                 let startClock = CFAbsoluteTimeGetCurrent()
                 var frameIndex = 0
                 let estTotal = max(1, metadata.estimatedFrameCount)
+                let chromaSmoother = VideoTemporalChromaSmoother()
 
                 var pendingVideoSample: CMSampleBuffer? = videoOutput.copyNextSampleBuffer()
                 var pendingAudioSample: CMSampleBuffer? = audioOutput?.copyNextSampleBuffer()
@@ -347,14 +349,20 @@ public final class TwoDToStereoVideoProcessor: @unchecked Sendable {
                           let (rawRGB24, rawW, rawH) = Self.extractRGB24(from: imageBuffer) else {
                         continue
                     }
-                    let (rgb24, w, h) = Self.extractSourceEye(rgb24: rawRGB24, width: rawW, height: rawH, source: inputSource)
-                    guard let cgImg = TwoDToStereoDepthSynthesizer.createCGImage(from: rgb24, width: w, height: h) else {
+                    let (extractedRGB, w, h) = Self.extractSourceEye(rgb24: rawRGB24, width: rawW, height: rawH, source: inputSource)
+                    // Stage 0: 入力正規化（ネガポジ反転は必ず深度推論より前に適用）
+                    var stage0RGB = extractedRGB
+                    if isNegativeInverted {
+                        StereoImageComposer.invertNegativeRGB(&stage0RGB)
+                    }
+                    guard let cgImg = TwoDToStereoDepthSynthesizer.createCGImage(from: stage0RGB, width: w, height: h) else {
                         continue
                     }
 
+                    // Stage 1: Stateful 単眼深度推論（シーンカット検出付き）
                     let depthOut = session.processFrame(
                         cgImage: cgImg,
-                        rgb24: rgb24,
+                        rgb24: stage0RGB,
                         width: w,
                         height: h,
                         targetDisparityPercent: virtualDepthBasePercent,
@@ -364,21 +372,22 @@ public final class TwoDToStereoVideoProcessor: @unchecked Sendable {
                         autoCutDetection: autoCutDetection
                     )
 
-                    // 動画安全ガードレール：露出ポンピング（Auto-Level / CLAHE）や重い単眼 AI 推論を除外し、
-                    // 固定 LUT のプリントトーンのみ単眼フレームへ 1 回適用してから DIBR 合成する
-                    let safeVideoTone = StereoVintageRestorationEngine.sanitizedVideoToneOptions(toneOptions)
-                    let monoFrameRGB: [UInt8]
-                    if !safeVideoTone.isIdentity {
-                        monoFrameRGB = VintageToneRestorer.restoreSingle(
-                            rgb: rgb24,
-                            width: w,
-                            height: h,
-                            options: safeVideoTone
-                        )
-                    } else {
-                        monoFrameRGB = rgb24
-                    }
+                    // Stage 2: 単眼ファースト復元・NAFNet デブラー・DDColor AI 彩色 ＋ 動き適応・時間クロマ EMA
+                    // （Auto-Level / CLAHE のみ露出ポンピング防止のため自動除外）
+                    let monoFrameRGB = StereoVintageRestorationEngine.applyVideoMonoPipeline(
+                        stage0RGB: stage0RGB,
+                        width: w,
+                        height: h,
+                        toneOptions: toneOptions,
+                        detailOptions: detailOptions,
+                        colorOptions: colorOptions,
+                        isLivePlayback: false,
+                        chromaSmoother: chromaSmoother,
+                        isSceneCut: depthOut.cutDetected,
+                        temporalSmoothing: temporalSmoothing
+                    )
 
+                    // Stage 3: 復元・彩色済み単眼フレーム ＋ 深度から DIBR L/R 合成
                     let (rawSynthL, rawSynthR) = TwoDToStereoDepthSynthesizer.shared.synthesizeStereoPair(
                         baseRGB: monoFrameRGB,
                         width: w,
@@ -390,7 +399,7 @@ public final class TwoDToStereoVideoProcessor: @unchecked Sendable {
                         depthGamma: depthGamma,
                         focusRatio: depthOut.focusRatio,
                         useLaMaCleanPlate: false,
-                        autoCropBorders: true
+                        autoCropBorders: autoCropBorders
                     )
                     let leftRGB = isSwapped ? rawSynthR : rawSynthL
                     let rightRGB = isSwapped ? rawSynthL : rawSynthR

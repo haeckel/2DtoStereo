@@ -325,6 +325,7 @@ public enum TwoDToStereoBatchProcessor {
                         lockDepthRange: appliedRecipe.videoLockDepthRange,
                         autoCutDetection: appliedRecipe.videoAutoCutDetection,
                         isSwapped: appliedRecipe.isSwapped,
+                        isNegativeInverted: appliedRecipe.isNegativeInverted,
                         inputSource: inputSrc,
                         preserveHDR: appliedRecipe.videoPreserveHDR,
                         toneOptions: appliedRecipe.toneOptions,

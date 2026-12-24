@@ -1,8 +1,138 @@
 import Foundation
 import StereoCore
 
+/// 動画 AI 彩色（DDColor）向け 動き適応・時間クロマ平滑化（Motion-Adaptive Temporal Chroma EMA）
+/// - 静止背景（輝度差 `|Y_curr - Y_prev|` が小さい領域）は前フレームのクロマを強めに EMA ブレンドして色フリッカーを抑制
+/// - 動体領域（輝度差が大きい領域）は現在フレームのクロマを優先して残像（ゴースト）を防止
+/// - シーンカット検出時・シーク時・解像度変化時・セッション終了時は履歴を即座にリセット
+final class VideoTemporalChromaSmoother: @unchecked Sendable {
+    private let lock = NSLock()
+    private var prevWidth: Int = 0
+    private var prevHeight: Int = 0
+    private var prevLuma: [Float] = []
+    private var prevDR: [Float] = []
+    private var prevDG: [Float] = []
+    private var prevDB: [Float] = []
+
+    /// 履歴バッファをクリア（シーンカット・シーク・セッション終了時に必ず呼ぶ）
+    func reset() {
+        lock.lock()
+        defer { lock.unlock() }
+        prevWidth = 0
+        prevHeight = 0
+        prevLuma.removeAll(keepingCapacity: false)
+        prevDR.removeAll(keepingCapacity: false)
+        prevDG.removeAll(keepingCapacity: false)
+        prevDB.removeAll(keepingCapacity: false)
+    }
+
+    var hasHistory: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return !prevLuma.isEmpty
+    }
+
+    /// 彩色済み RGB8 フレームに対し、動き適応の時間クロマ平滑化を適用する。
+    /// 輝度（Y）は現在フレームを 100% 厳密に保持し、クロマ残差 `(R-Y, G-Y, B-Y)` のみを適応 EMA ブレンドする。
+    func smooth(
+        colorizedRGB: [UInt8],
+        width: Int,
+        height: Int,
+        temporalSmoothing: Double,
+        isSceneCut: Bool
+    ) -> [UInt8] {
+        let count = width * height
+        guard width > 0, height > 0, colorizedRGB.count >= count * 3 else {
+            return colorizedRGB
+        }
+
+        lock.lock()
+        defer { lock.unlock() }
+
+        let baseAlpha = Float(min(0.88, max(0.0, temporalSmoothing * 0.90)))
+        let needReset = isSceneCut || prevWidth != width || prevHeight != height || prevLuma.count != count
+
+        if needReset || baseAlpha <= 1e-4 {
+            var newLuma = [Float](repeating: 0, count: count)
+            var newDR = [Float](repeating: 0, count: count)
+            var newDG = [Float](repeating: 0, count: count)
+            var newDB = [Float](repeating: 0, count: count)
+            for i in 0..<count {
+                let p = i * 3
+                let r = Float(colorizedRGB[p])
+                let g = Float(colorizedRGB[p + 1])
+                let b = Float(colorizedRGB[p + 2])
+                let y = 0.2126 * r + 0.7152 * g + 0.0722 * b
+                newLuma[i] = y
+                newDR[i] = r - y
+                newDG[i] = g - y
+                newDB[i] = b - y
+            }
+            prevWidth = width
+            prevHeight = height
+            prevLuma = newLuma
+            prevDR = newDR
+            prevDG = newDG
+            prevDB = newDB
+            return colorizedRGB
+        }
+
+        // 動き適応しきい値（8-bit 輝度差 [0...255]）
+        // ΔY <= 6: 静止背景（最大平滑化）, ΔY >= 28: 動体（現在フレーム 100% 優先でゴースト抑制）
+        let staticThreshold: Float = 6.0
+        let motionThreshold: Float = 28.0
+        let invSpan: Float = 1.0 / (motionThreshold - staticThreshold)
+
+        var out = [UInt8](repeating: 0, count: count * 3)
+        for i in 0..<count {
+            let p = i * 3
+            let r = Float(colorizedRGB[p])
+            let g = Float(colorizedRGB[p + 1])
+            let b = Float(colorizedRGB[p + 2])
+            let yCurr = 0.2126 * r + 0.7152 * g + 0.0722 * b
+            let drCurr = r - yCurr
+            let dgCurr = g - yCurr
+            let dbCurr = b - yCurr
+
+            let dy = abs(yCurr - prevLuma[i])
+            let staticWeight: Float
+            if dy <= staticThreshold {
+                staticWeight = 1.0
+            } else if dy >= motionThreshold {
+                staticWeight = 0.0
+            } else {
+                let t = (dy - staticThreshold) * invSpan
+                staticWeight = 1.0 - (t * t * (3.0 - 2.0 * t))
+            }
+
+            let alphaPrev = baseAlpha * staticWeight
+            let alphaCurr = 1.0 - alphaPrev
+
+            let drOut = alphaPrev * prevDR[i] + alphaCurr * drCurr
+            let dgOut = alphaPrev * prevDG[i] + alphaCurr * dgCurr
+            let dbOut = alphaPrev * prevDB[i] + alphaCurr * dbCurr
+
+            prevLuma[i] = yCurr
+            prevDR[i] = drOut
+            prevDG[i] = dgOut
+            prevDB[i] = dbOut
+
+            out[p]     = UInt8(min(255, max(0, Int((yCurr + drOut).rounded()))))
+            out[p + 1] = UInt8(min(255, max(0, Int((yCurr + dgOut).rounded()))))
+            out[p + 2] = UInt8(min(255, max(0, Int((yCurr + dbOut).rounded()))))
+        }
+        return out
+    }
+}
+
 /// 2DtoStereo 向け 単眼ファースト退色・階調復元、AI 鮮鋭化（NAFNetDeblur）、AI 彩色（StereoColorizer）統合エンジン
 enum StereoVintageRestorationEngine {
+
+    struct VideoSanitizedOptions: Equatable, Sendable {
+        let toneOptions: VintageRestorationOptions
+        let detailOptions: StereoDetailRestorationOptions
+        let colorOptions: StereoColorizationOptions
+    }
 
     static var isCoreMLDeblurAvailable: Bool {
         resolveDeblurModelURL() != nil
@@ -24,15 +154,88 @@ enum StereoVintageRestorationEngine {
         return nil
     }
 
-    /// 動画フレーム向けの安全ガードレール：
-    /// フレーム間の露出ポンピング（Auto-Level）やタイル明滅（CLAHE）を防ぐため、
-    /// 動画再生・書き出しでは固定 256 段階 LUT の `printTone` のみを許可する。
+    /// 動画フレーム向けのトーン安全ガードレール：
+    /// 毎フレームのヒストグラム再計算による露出ポンピング（Auto-Level）とタイル明滅（CLAHE）のみを除外し、
+    /// 固定 256 段階 LUT の `printTone` をそのまま維持する。
     static func sanitizedVideoToneOptions(_ toneOptions: VintageRestorationOptions) -> VintageRestorationOptions {
         VintageRestorationOptions(
             autoLevelStrength: 0.0,
             localContrastStrength: 0.0,
             printTone: toneOptions.printTone
         )
+    }
+
+    /// 動画モードでの復元・鮮鋭化・AI 彩色オプションを整理する：
+    /// - `Auto-Level` / `CLAHE` のみ除外（露出ポンピング防止）
+    /// - `Print Tone`・`DDColor AI 彩色` は動画でも常時有効
+    /// - `NAFNet 光学デブラー` は停止/シーク中プレビューおよび動画書き出し・バッチで有効（ライブ再生中のみフレームレート維持のためスキップ）
+    static func sanitizedVideoOptions(
+        toneOptions: VintageRestorationOptions,
+        detailOptions: StereoDetailRestorationOptions,
+        colorOptions: StereoColorizationOptions,
+        isLivePlayback: Bool
+    ) -> VideoSanitizedOptions {
+        let safeTone = sanitizedVideoToneOptions(toneOptions)
+        let safeDetail = isLivePlayback ? StereoDetailRestorationOptions() : detailOptions
+        var safeColor = colorOptions
+        safeColor.mode = colorOptions.mode.sanitizedFor2DToStereo
+        return VideoSanitizedOptions(
+            toneOptions: safeTone,
+            detailOptions: safeDetail,
+            colorOptions: safeColor
+        )
+    }
+
+    /// 動画単眼フレーム向け Stage 2 統合パイプライン（単眼ファースト + Motion-Adaptive Temporal Chroma EMA）
+    static func applyVideoMonoPipeline(
+        stage0RGB: [UInt8],
+        width: Int,
+        height: Int,
+        toneOptions: VintageRestorationOptions,
+        detailOptions: StereoDetailRestorationOptions,
+        colorOptions: StereoColorizationOptions,
+        isLivePlayback: Bool,
+        chromaSmoother: VideoTemporalChromaSmoother?,
+        isSceneCut: Bool,
+        temporalSmoothing: Double,
+        useBundledCoreML: Bool = true
+    ) -> [UInt8] {
+        let safe = sanitizedVideoOptions(
+            toneOptions: toneOptions,
+            detailOptions: detailOptions,
+            colorOptions: colorOptions,
+            isLivePlayback: isLivePlayback
+        )
+        let hasColor = !safe.colorOptions.isIdentity
+        let hasDetail = !safe.detailOptions.isIdentity
+        let hasTone = !safe.toneOptions.isIdentity
+        guard hasColor || hasDetail || hasTone else {
+            chromaSmoother?.reset()
+            return stage0RGB
+        }
+
+        let processed = applyMonoPipeline(
+            rgb: stage0RGB,
+            width: width,
+            height: height,
+            toneOptions: safe.toneOptions,
+            detailOptions: safe.detailOptions,
+            colorOptions: safe.colorOptions,
+            useBundledCoreML: useBundledCoreML
+        )
+
+        if hasColor, let smoother = chromaSmoother {
+            return smoother.smooth(
+                colorizedRGB: processed,
+                width: width,
+                height: height,
+                temporalSmoothing: temporalSmoothing,
+                isSceneCut: isSceneCut
+            )
+        } else {
+            chromaSmoother?.reset()
+            return processed
+        }
     }
 
     /// Stage 2（単眼ファースト）: 2D 単眼 RGB に対して 1 回だけ

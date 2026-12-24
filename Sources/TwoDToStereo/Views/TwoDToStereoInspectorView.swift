@@ -538,42 +538,47 @@ struct TwoDToStereoInspectorView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         sliderRow("Auto-Level (B/W Point)", value: $vm.autoLevelStrength, range: 0...1, defaultValue: 0, tint: .brightAmber)
                         sliderRow("Local Contrast (CLAHE)", value: $vm.localContrastStrength, range: 0...1, defaultValue: 0, tint: .brightPink)
-
-                        Divider().opacity(0.3)
-
-                        Toggle(isOn: $vm.isNegativeInverted) {
-                            HStack(spacing: 6) {
-                                Image(systemName: vm.isNegativeInverted ? "circle.lefthalf.filled.inverse" : "circle.lefthalf.filled")
-                                    .font(.system(size: 11, weight: .semibold))
-                                    .foregroundColor(vm.isNegativeInverted ? .brightPink : .secondary)
-                                Text(LocalizedStringKey("Invert Negative / Positive"))
-                                    .appSystemFont(size: 11.5, weight: .semibold)
-                                Spacer()
-                                Text("I")
-                                    .appSystemFont(size: 10, weight: .semibold, design: .monospaced)
-                                    .foregroundColor(.secondary)
-                            }
-                        }
-                        .toggleStyle(.switch)
-                        .controlSize(.mini)
-                        .tint(.brightPink)
-                        .disabled(vm.isProcessing || vm.isVideoLoaded)
-                        .help(vm.isVideoLoaded
-                              ? String(localized: "Still Photo Only Tooltip")
-                              : String(localized: "Invert Negative / Positive") + " (I)")
-
-                        Divider().opacity(0.3)
-
-                        Text("NAFNET-GOPRO OPTICAL DEBLUR")
-                            .appSystemFont(size: 10.5, weight: .bold)
-                            .foregroundColor(.brightPink)
-
-                        sliderRow("Optical Deblur Strength", value: $vm.deblurStrength, range: 0...1, defaultValue: 0, tint: .brightPink)
-                        sliderRow("Texture / Foliage Protection", value: $vm.textureProtection, range: 0...1, defaultValue: 0.60, tint: .brightBlue)
                     }
                     .disabled(vm.isVideoLoaded)
                     .opacity(vm.isVideoLoaded ? 0.45 : 1.0)
-                    .help(vm.isVideoLoaded ? String(localized: "Still Photo Only Tooltip") : "")
+                    .help(vm.isVideoLoaded ? String(localized: "Video AutoLevel CLAHE Still Only Tooltip") : "")
+
+                    Divider().opacity(0.3)
+
+                    Toggle(isOn: $vm.isNegativeInverted) {
+                        HStack(spacing: 6) {
+                            Image(systemName: vm.isNegativeInverted ? "circle.lefthalf.filled.inverse" : "circle.lefthalf.filled")
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundColor(vm.isNegativeInverted ? .brightPink : .secondary)
+                            Text(LocalizedStringKey("Invert Negative / Positive"))
+                                .appSystemFont(size: 11.5, weight: .semibold)
+                            Spacer()
+                            Text("I")
+                                .appSystemFont(size: 10, weight: .semibold, design: .monospaced)
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                    .toggleStyle(.switch)
+                    .controlSize(.mini)
+                    .tint(.brightPink)
+                    .disabled(vm.isProcessing || vm.isExportingVideo)
+                    .help(String(localized: "Invert Negative / Positive") + " (I)")
+
+                    Divider().opacity(0.3)
+
+                    Text("NAFNET-GOPRO OPTICAL DEBLUR")
+                        .appSystemFont(size: 10.5, weight: .bold)
+                        .foregroundColor(.brightPink)
+
+                    sliderRow("Optical Deblur Strength", value: $vm.deblurStrength, range: 0...1, defaultValue: 0, tint: .brightPink)
+                    sliderRow("Texture / Foliage Protection", value: $vm.textureProtection, range: 0...1, defaultValue: 0.60, tint: .brightBlue)
+
+                    if vm.isVideoLoaded {
+                        Text(LocalizedStringKey("Video Deblur Playback Note"))
+                            .appSystemFont(size: 9.5)
+                            .foregroundColor(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
 
@@ -602,14 +607,11 @@ struct TwoDToStereoInspectorView: View {
                     sliderRow("Color Strength", value: $vm.colorStrength, range: 0...1, defaultValue: 0.70, tint: .brightPink)
                     sliderRow("Paper & Dye Warmth", value: $vm.paperWarmth, range: 0...1, defaultValue: 0.30, tint: .brightAmber)
 
-                    Text(LocalizedStringKey(vm.isVideoLoaded ? "Video Colorization Still Only Hint" : "Colorization 2D Hint"))
+                    Text(LocalizedStringKey(vm.isVideoLoaded ? "Video Colorization Temporal Hint" : "Colorization 2D Hint"))
                         .appSystemFont(size: 10.5)
                         .foregroundColor(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .disabled(vm.isVideoLoaded)
-                .opacity(vm.isVideoLoaded ? 0.45 : 1.0)
-                .help(vm.isVideoLoaded ? String(localized: "Still Photo Only Tooltip") : "")
             }
         }
     }

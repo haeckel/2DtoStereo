@@ -114,7 +114,13 @@ final class TwoDToStereoViewModel: ObservableObject {
     @Published var isNegativeInverted: Bool = false {
         didSet {
             guard !isSuppressingReactiveRebuild else { return }
-            guard !isVideoLoaded else { return }
+            if isVideoLoaded {
+                // 動画でも Stage 0 としてネガ反転後に深度推論から再実行する
+                cachedBeforeCompareVideoLeftRGB = nil
+                cachedBeforeCompareVideoRightRGB = nil
+                seekVideoAndRender(to: videoCurrentTimeSeconds, resetSession: true, progressiveWarmup: true)
+                return
+            }
             // Stage 0 変更時は Stage 1（深度）を含む全下流キャッシュを確実に無効化し、ネガのまま深度推論されないことを保証
             invalidateAllPhotoPipelineCaches()
             if let url = currentMediaURL {
@@ -237,6 +243,8 @@ final class TwoDToStereoViewModel: ObservableObject {
     // 動画プレビュー用キャッシュ
     private var cachedVideoFrameLeftRGB: [UInt8]? = nil
     private var cachedVideoFrameRightRGB: [UInt8]? = nil
+    private var cachedBeforeCompareVideoLeftRGB: [UInt8]? = nil
+    private var cachedBeforeCompareVideoRightRGB: [UInt8]? = nil
     private var cachedVideoFrameW: Int = 0
     private var cachedVideoFrameH: Int = 0
     private var cachedVideoRawRGB: [UInt8]? = nil
@@ -354,6 +362,8 @@ final class TwoDToStereoViewModel: ObservableObject {
         self.activeDepthEngineLabel = out.engineName
         self.cachedVideoFrameLeftRGB = out.leftRGB
         self.cachedVideoFrameRightRGB = out.rightRGB
+        self.cachedBeforeCompareVideoLeftRGB = nil
+        self.cachedBeforeCompareVideoRightRGB = nil
         self.cachedVideoFrameW = out.width
         self.cachedVideoFrameH = out.height
         self.cachedVideoRawRGB = out.baseRGB
@@ -539,6 +549,8 @@ final class TwoDToStereoViewModel: ObservableObject {
         needsLaMaFinalizeAfterDrag = false
         cachedVideoFrameLeftRGB = nil
         cachedVideoFrameRightRGB = nil
+        cachedBeforeCompareVideoLeftRGB = nil
+        cachedBeforeCompareVideoRightRGB = nil
         cachedVideoFrameW = 0
         cachedVideoFrameH = 0
         cachedVideoRawRGB = nil
@@ -883,7 +895,62 @@ final class TwoDToStereoViewModel: ObservableObject {
     private func scheduleStage2MonoRestoreAndResynthIfNeeded() {
         guard !isSuppressingReactiveRebuild else { return }
         if isVideoLoaded {
-            rerenderCurrentDisplay()
+            // 動画停止中（現在フレームキャッシュ済み）なら深度再推論なしで単眼復元・彩色 → DIBR を即時反映
+            guard let stage0 = cachedVideoRawRGB,
+                  let disp = cachedDisparity,
+                  cachedVideoFrameW > 0, cachedDepthW > 0 else { return }
+            let w = cachedVideoFrameW, h = cachedVideoFrameH
+            let dw = cachedDepthW, dh = cachedDepthH
+            let basePct = virtualDepthBasePercent
+            let gamma = depthGamma
+            let focus = cachedFocusRatio
+            let crop = autoCropBorders
+            let toneOpts = appliedToneOptions
+            let detailOpts = appliedDetailOptions
+            let colorOpts = appliedColorOptions
+            let livePlaying = isVideoPlaying
+            let smooth = videoTemporalSmoothing
+            let useCoreMLRestore = useBundledCoreMLForRestoration
+
+            photoPostTask?.cancel()
+            photoPostTask = Task { [weak self] in
+                try? await Task.sleep(nanoseconds: 70_000_000)
+                if Task.isCancelled { return }
+                let out = await Task.detached(priority: .userInitiated) { () -> (leftRGB: [UInt8], rightRGB: [UInt8]) in
+                    let mono = StereoVintageRestorationEngine.applyVideoMonoPipeline(
+                        stage0RGB: stage0,
+                        width: w,
+                        height: h,
+                        toneOptions: toneOpts,
+                        detailOptions: detailOpts,
+                        colorOptions: colorOpts,
+                        isLivePlayback: livePlaying,
+                        chromaSmoother: nil,
+                        isSceneCut: true,
+                        temporalSmoothing: smooth,
+                        useBundledCoreML: useCoreMLRestore
+                    )
+                    return TwoDToStereoDepthSynthesizer.shared.synthesizeStereoPair(
+                        baseRGB: mono,
+                        width: w,
+                        height: h,
+                        disparityMap: disp,
+                        depthW: dw,
+                        depthH: dh,
+                        targetDisparityPercent: basePct,
+                        depthGamma: gamma,
+                        focusRatio: focus,
+                        useLaMaCleanPlate: false,
+                        autoCropBorders: crop
+                    )
+                }.value
+                if Task.isCancelled { return }
+                guard let self, self.isVideoLoaded else { return }
+                self.stage2MonoRestoreExecutionCount += 1
+                self.cachedVideoFrameLeftRGB = out.leftRGB
+                self.cachedVideoFrameRightRGB = out.rightRGB
+                self.rerenderCurrentDisplay()
+            }
             return
         }
         guard let stage0RGB = cachedSourceRGB,
@@ -977,6 +1044,32 @@ final class TwoDToStereoViewModel: ObservableObject {
         return (bl, br, cachedSourceW, cachedSourceH)
     }
 
+    /// 動画モードでの復元前立体比較用 L/R ペア（Stage 0 無加工フレーム ＋ 同一深度からの軽量 DIBR）を遅延生成・取得する
+    private func resolveBeforeCompareVideoStereoPair() -> (left: [UInt8], right: [UInt8], width: Int, height: Int)? {
+        if let bl = cachedBeforeCompareVideoLeftRGB, let br = cachedBeforeCompareVideoRightRGB, cachedVideoFrameW > 0 {
+            return (bl, br, cachedVideoFrameW, cachedVideoFrameH)
+        }
+        guard let stage0 = cachedVideoRawRGB,
+              let disp = cachedDisparity,
+              cachedVideoFrameW > 0, cachedDepthW > 0 else { return nil }
+        let (bl, br) = TwoDToStereoDepthSynthesizer.shared.synthesizeStereoPair(
+            baseRGB: stage0,
+            width: cachedVideoFrameW,
+            height: cachedVideoFrameH,
+            disparityMap: disp,
+            depthW: cachedDepthW,
+            depthH: cachedDepthH,
+            targetDisparityPercent: virtualDepthBasePercent,
+            depthGamma: depthGamma,
+            focusRatio: cachedFocusRatio,
+            useLaMaCleanPlate: false,
+            autoCropBorders: autoCropBorders
+        )
+        cachedBeforeCompareVideoLeftRGB = bl
+        cachedBeforeCompareVideoRightRGB = br
+        return (bl, br, cachedVideoFrameW, cachedVideoFrameH)
+    }
+
     // MARK: - Realtime Preview Rendering & Zero-Latency Window Drag
 
     func updateRealtimeDragPreview() {
@@ -1022,15 +1115,21 @@ final class TwoDToStereoViewModel: ObservableObject {
         }
 
         if isVideoLoaded {
-            guard var l = cachedVideoFrameLeftRGB, var r = cachedVideoFrameRightRGB, cachedVideoFrameW > 0 else { return }
-            // 「復元前と比較」オフ時のみ、動画安全ガードレール済みの固定 LUT プリントトーンを適用（立体視は維持）
-            if !isComparingBefore {
-                let safeVideoTone = StereoVintageRestorationEngine.sanitizedVideoToneOptions(appliedToneOptions)
-                if !safeVideoTone.isIdentity {
-                    l = VintageToneRestorer.restoreSingle(rgb: l, width: cachedVideoFrameW, height: cachedVideoFrameH, options: safeVideoTone)
-                    r = VintageToneRestorer.restoreSingle(rgb: r, width: cachedVideoFrameW, height: cachedVideoFrameH, options: safeVideoTone)
-                }
+            if isComparingBefore {
+                guard let beforePair = resolveBeforeCompareVideoStereoPair() else { return }
+                previewImage = StereoImageComposer.renderPreviewNSImage(
+                    left: beforePair.left,
+                    right: beforePair.right,
+                    width: beforePair.width,
+                    height: beforePair.height,
+                    mode: displayMode,
+                    isSwapped: isSwapped,
+                    transparentCorners: false,
+                    depthMap: depthTuple
+                )
+                return
             }
+            guard let l = cachedVideoFrameLeftRGB, let r = cachedVideoFrameRightRGB, cachedVideoFrameW > 0 else { return }
             previewImage = StereoImageComposer.renderPreviewNSImage(
                 left: l,
                 right: r,
@@ -1162,7 +1261,11 @@ final class TwoDToStereoViewModel: ObservableObject {
             temporalSmoothing: videoTemporalSmoothing,
             lockDepthRange: videoLockDepthRange,
             autoCutDetection: videoAutoCutDetection,
-            inputSource: videoInputStereoSource
+            inputSource: videoInputStereoSource,
+            isNegativeInverted: isNegativeInverted,
+            toneOptions: appliedToneOptions,
+            detailOptions: appliedDetailOptions,
+            colorOptions: appliedColorOptions
         )
         videoCoordinator.seekAndRender(request: req) { [weak self] out in
             self?.applyRenderedVideoFrame(out)
@@ -1230,6 +1333,7 @@ final class TwoDToStereoViewModel: ObservableObject {
                 lockDepthRange: videoLockDepthRange,
                 autoCutDetection: videoAutoCutDetection,
                 isSwapped: isSwapped,
+                isNegativeInverted: isNegativeInverted,
                 inputSource: videoInputStereoSource,
                 preserveHDR: videoPreserveHDR,
                 toneOptions: appliedToneOptions,
@@ -1281,6 +1385,7 @@ final class TwoDToStereoViewModel: ObservableObject {
         let lockRange = videoLockDepthRange
         let autoCut = videoAutoCutDetection
         let swapped = isSwapped
+        let negInv = isNegativeInverted
         let inputSrc = videoInputStereoSource
         let hdr = videoPreserveHDR
         let toneOpts = appliedToneOptions
@@ -1305,6 +1410,7 @@ final class TwoDToStereoViewModel: ObservableObject {
                     lockDepthRange: lockRange,
                     autoCutDetection: autoCut,
                     isSwapped: swapped,
+                    isNegativeInverted: negInv,
                     inputSource: inputSrc,
                     preserveHDR: hdr,
                     toneOptions: toneOpts,
@@ -1460,6 +1566,7 @@ final class TwoDToStereoViewModel: ObservableObject {
         let lockRange = videoLockDepthRange
         let autoCut = videoAutoCutDetection
         let swapped = isSwapped
+        let negInv = isNegativeInverted
         let inputSrc = videoInputStereoSource
         let hdr = videoPreserveHDR
         let toneOpts = appliedToneOptions
@@ -1484,6 +1591,7 @@ final class TwoDToStereoViewModel: ObservableObject {
                     lockDepthRange: lockRange,
                     autoCutDetection: autoCut,
                     isSwapped: swapped,
+                    isNegativeInverted: negInv,
                     inputSource: inputSrc,
                     preserveHDR: hdr,
                     toneOptions: toneOpts,

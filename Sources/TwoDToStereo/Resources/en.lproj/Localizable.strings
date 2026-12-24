@@ -778,6 +778,8 @@
 "Export Current Video Frame 16-bit RGB+D Tooltip" = "Export 16-bit RGB+D (PNG) of the current video frame";
 "Send to %@ (RGB+D)" = "Send 16-bit RGB+D package to %@";
 "Send Current Video Frame to %@ (RGB+D)" = "Send current video frame (16-bit RGB+D) to %@";
-"Video Restoration Guardrail Note" = "In Video mode, only fixed-LUT Print Tone is applied to prevent exposure pumping and flicker (Auto-Level, CLAHE, Negative Invert, Optical Deblur, and AI Colorization are for still photos only).";
-"Still Photo Only Tooltip" = "Still photo only (disabled for video to prevent frame flicker and heavy per-frame inference)";
-"Video Colorization Still Only Hint" = "DDColor AI colorization is for still photos only (disabled on video to prevent per-frame color flicker).";
+"Video Restoration Guardrail Note" = "In Video mode, only Auto-Level and CLAHE are disabled to prevent exposure pumping (Print Tone, Negative Invert, NAFNet Deblur, and DDColor AI Colorization are available).";
+"Still Photo Only Tooltip" = "Still photo only (disabled for video to prevent exposure pumping)";
+"Video AutoLevel CLAHE Still Only Tooltip" = "Still photo only (disabled in video mode to prevent per-frame histogram exposure pumping)";
+"Video Deblur Playback Note" = "Applied during paused/seek preview, video export, and batch conversion (automatically skipped during live playback to preserve frame rate).";
+"Video Colorization Temporal Hint" = "Colorizes monochrome video into 3D with Motion-Adaptive Temporal Chroma EMA to suppress color flicker while preventing motion ghosting.";

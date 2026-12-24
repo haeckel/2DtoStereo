@@ -424,14 +424,98 @@ final class TwoDToStereoCoreTests: XCTestCase {
     }
 
     func testVideoRestorationGuardrailStripsAutoLevelAndCLAHE() {
-        let raw = VintageRestorationOptions(
+        let rawTone = VintageRestorationOptions(
             autoLevelStrength: 0.8,
             localContrastStrength: 0.7,
             printTone: .warmSilver
         )
-        let safe = StereoVintageRestorationEngine.sanitizedVideoToneOptions(raw)
-        XCTAssertEqual(safe.autoLevelStrength, 0.0)
-        XCTAssertEqual(safe.localContrastStrength, 0.0)
-        XCTAssertEqual(safe.printTone, .warmSilver)
+        let rawDetail = StereoDetailRestorationOptions(deblurStrength: 0.65, textureProtection: 0.55)
+        let rawColor = StereoColorizationOptions(mode: .naturalAI, colorStrength: 0.75, paperWarmth: 0.25)
+
+        // 停止プレビュー・動画書き出し・一括バッチ（isLivePlayback: false）:
+        // Auto-Level と CLAHE のみ除外し、Print Tone・NAFNet・DDColor AI 彩色を通すこと
+        let exportOpts = StereoVintageRestorationEngine.sanitizedVideoOptions(
+            toneOptions: rawTone,
+            detailOptions: rawDetail,
+            colorOptions: rawColor,
+            isLivePlayback: false
+        )
+        XCTAssertEqual(exportOpts.toneOptions.autoLevelStrength, 0.0)
+        XCTAssertEqual(exportOpts.toneOptions.localContrastStrength, 0.0)
+        XCTAssertEqual(exportOpts.toneOptions.printTone, .warmSilver)
+        XCTAssertEqual(exportOpts.detailOptions.deblurStrength, 0.65)
+        XCTAssertEqual(exportOpts.detailOptions.textureProtection, 0.55)
+        XCTAssertEqual(exportOpts.colorOptions.mode, .naturalAI)
+        XCTAssertEqual(exportOpts.colorOptions.colorStrength, 0.75)
+        XCTAssertEqual(exportOpts.colorOptions.paperWarmth, 0.25)
+
+        // ライブ再生中（isLivePlayback: true）: NAFNet のみスキップし、Print Tone・DDColor は維持すること
+        let liveOpts = StereoVintageRestorationEngine.sanitizedVideoOptions(
+            toneOptions: rawTone,
+            detailOptions: rawDetail,
+            colorOptions: rawColor,
+            isLivePlayback: true
+        )
+        XCTAssertTrue(liveOpts.detailOptions.isIdentity)
+        XCTAssertEqual(liveOpts.toneOptions.printTone, .warmSilver)
+        XCTAssertEqual(liveOpts.colorOptions.mode, .naturalAI)
+
+        // ペア前提の harmonizeExisting は動画でも .off にサニタイズされること
+        let legacyColor = StereoVintageRestorationEngine.sanitizedVideoOptions(
+            toneOptions: rawTone,
+            detailOptions: rawDetail,
+            colorOptions: StereoColorizationOptions(mode: .harmonizeExisting, colorStrength: 0.9),
+            isLivePlayback: false
+        )
+        XCTAssertEqual(legacyColor.colorOptions.mode, .off)
+    }
+
+    func testMotionAdaptiveTemporalChromaEMASmoothingGhostSuppressionAndSceneCutReset() {
+        let smoother = VideoTemporalChromaSmoother()
+        XCTAssertFalse(smoother.hasHistory)
+
+        let w = 4, h = 2 // 8 画素（x = 0,1 が静止背景 / x = 2,3 が動体領域）
+        func makeFrame(staticRGB: (UInt8, UInt8, UInt8), movingRGB: (UInt8, UInt8, UInt8)) -> [UInt8] {
+            var buf = [UInt8](repeating: 0, count: w * h * 3)
+            for y in 0..<h {
+                for x in 0..<w {
+                    let p = (y * w + x) * 3
+                    let c = (x < 2) ? staticRGB : movingRGB
+                    buf[p] = c.0; buf[p + 1] = c.1; buf[p + 2] = c.2
+                }
+            }
+            return buf
+        }
+
+        // Frame 1: 静止・動体とも暖色（赤寄り、Y ≈ 100）
+        let f1 = makeFrame(staticRGB: (150, 88, 70), movingRGB: (150, 88, 70))
+        let out1 = smoother.smooth(colorizedRGB: f1, width: w, height: h, temporalSmoothing: 0.85, isSceneCut: false)
+        XCTAssertEqual(out1, f1)
+        XCTAssertTrue(smoother.hasHistory)
+
+        // Frame 2:
+        // - 静止背景（左）: ほぼ同輝度 (Y ≈ 100) のまま寒色（青寄り）へ振れたフリッカーを模擬
+        // - 動体領域（右）: 輝度が大きく変化 (+80, Y ≈ 180) しつつ寒色（青寄り）へ移動
+        let f2 = makeFrame(staticRGB: (65, 102, 165), movingRGB: (140, 182, 235))
+        let out2 = smoother.smooth(colorizedRGB: f2, width: w, height: h, temporalSmoothing: 0.85, isSceneCut: false)
+
+        // 静止背景 (x=0, y=0): 前フレームの暖色クロマが強くブレンドされ、R が f2(65) より大幅に高いこと（フリッカー抑制）
+        let staticIdx = 0
+        XCTAssertGreaterThan(Int(out2[staticIdx]), Int(f2[staticIdx]) + 35, "静止背景は前フレームのクロマを強めに平滑化すべき")
+        XCTAssertLessThan(Int(out2[staticIdx + 2]), Int(f2[staticIdx + 2]) - 35)
+
+        // 動体領域 (x=2, y=0): 輝度差 >= 28 のため現在フレームのクロマを優先し、前フレームの残像がないこと（誤差 <= 1）
+        let movingIdx = 2 * 3
+        XCTAssertLessThanOrEqual(abs(Int(out2[movingIdx]) - Int(f2[movingIdx])), 1, "動体領域は現在フレームのクロマを優先してゴーストを防ぐべき")
+        XCTAssertLessThanOrEqual(abs(Int(out2[movingIdx + 1]) - Int(f2[movingIdx + 1])), 1)
+        XCTAssertLessThanOrEqual(abs(Int(out2[movingIdx + 2]) - Int(f2[movingIdx + 2])), 1)
+
+        // Frame 3 (シーンカット検出): 静止領域と同じ輝度でも履歴を即座にリセットし、現在フレーム色がそのまま出力されること
+        let f3 = makeFrame(staticRGB: (65, 102, 165), movingRGB: (140, 182, 235))
+        let out3 = smoother.smooth(colorizedRGB: f3, width: w, height: h, temporalSmoothing: 0.85, isSceneCut: true)
+        XCTAssertEqual(out3, f3, "シーンカット時はクロマ履歴をリセットして現在フレームをそのまま出力すべき")
+
+        smoother.reset()
+        XCTAssertFalse(smoother.hasHistory)
     }
 }

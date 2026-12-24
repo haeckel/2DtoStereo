@@ -133,6 +133,10 @@ final class StereoVideoPlaybackCoordinator {
         let lockDepthRange: Bool
         let autoCutDetection: Bool
         let inputSource: VideoInputStereoSource
+        let isNegativeInverted: Bool
+        let toneOptions: VintageRestorationOptions
+        let detailOptions: StereoDetailRestorationOptions
+        let colorOptions: StereoColorizationOptions
     }
 
     struct RenderedFrameResult: Sendable {
@@ -175,6 +179,7 @@ final class StereoVideoPlaybackCoordinator {
         let lockDepthRange: Bool
         let autoCutDetection: Bool
         let isSwapped: Bool
+        let isNegativeInverted: Bool
         let inputSource: VideoInputStereoSource
         let preserveHDR: Bool
         let toneOptions: VintageRestorationOptions
@@ -193,6 +198,7 @@ final class StereoVideoPlaybackCoordinator {
     // MARK: - Internal Lifecycle State
 
     private let backend: StereoVideoPlaybackBackend
+    private let chromaSmoother = VideoTemporalChromaSmoother()
     private var session: (any StereoVideoDepthSessionManaging)? = nil
     private var loadTask: Task<Void, Never>? = nil
     private var frameTask: Task<Void, Never>? = nil
@@ -237,6 +243,7 @@ final class StereoVideoPlaybackCoordinator {
 
         session?.endSession(releaseModel: releaseModel)
         session = nil
+        chromaSmoother.reset()
         activeURL = nil
     }
 
@@ -331,6 +338,7 @@ final class StereoVideoPlaybackCoordinator {
             && request.preferredEngine.isDepthPro2Engine
             && clampedTime > (2.0 / max(1.0, request.metadata.nominalFPS))
         let backend = self.backend
+        let chromaSmoother = self.chromaSmoother
 
         frameTask = Task { [weak self] in
             defer {
@@ -341,8 +349,11 @@ final class StereoVideoPlaybackCoordinator {
                 }
             }
 
-            if request.resetSession {
-                activeSession.resetTemporalState()
+            if request.resetSession || !request.isPlaybackFrame {
+                if request.resetSession {
+                    activeSession.resetTemporalState()
+                }
+                chromaSmoother.reset()
             }
 
             guard let decoded = await backend.decodePreviewFrame(
@@ -355,17 +366,11 @@ final class StereoVideoPlaybackCoordinator {
             }
             if Task.isCancelled { return }
 
-            let cgImg = TwoDToStereoDepthSynthesizer.createCGImage(
-                from: decoded.rgb,
-                width: decoded.width,
-                height: decoded.height
-            ) ?? decoded.cgImage
-
             let initialFrame = await Task.detached(priority: .userInitiated) { () -> RenderedFrameResult in
                 Self.inferAndBuildFrameResult(
                     session: activeSession,
                     backend: backend,
-                    cgImage: cgImg,
+                    chromaSmoother: chromaSmoother,
                     decoded: decoded,
                     request: request,
                     generation: gen,
@@ -384,18 +389,23 @@ final class StereoVideoPlaybackCoordinator {
                 let dt = 1.0 / max(1.0, request.metadata.nominalFPS)
                 let warmupTimes = [max(0.0, clampedTime - 2.0 * dt), max(0.0, clampedTime - dt)]
                 activeSession.resetTemporalState()
+                chromaSmoother.reset()
                 for wt in warmupTimes {
                     if Task.isCancelled { return }
                     if let wDec = await backend.decodePreviewFrame(request.url, wt, 720, request.inputSource) {
+                        var wStage0RGB = wDec.rgb
+                        if request.isNegativeInverted {
+                            StereoImageComposer.invertNegativeRGB(&wStage0RGB)
+                        }
                         let wCG = TwoDToStereoDepthSynthesizer.createCGImage(
-                            from: wDec.rgb,
+                            from: wStage0RGB,
                             width: wDec.width,
                             height: wDec.height
                         ) ?? wDec.cgImage
                         _ = await Task.detached(priority: .utility) {
                             activeSession.processVideoFrame(
                                 cgImage: wCG,
-                                rgb24: wDec.rgb,
+                                rgb24: wStage0RGB,
                                 width: wDec.width,
                                 height: wDec.height,
                                 targetDisparityPercent: request.targetDisparityPercent,
@@ -412,7 +422,7 @@ final class StereoVideoPlaybackCoordinator {
                     Self.inferAndBuildFrameResult(
                         session: activeSession,
                         backend: backend,
-                        cgImage: cgImg,
+                        chromaSmoother: chromaSmoother,
                         decoded: decoded,
                         request: request,
                         generation: gen,
@@ -498,6 +508,7 @@ final class StereoVideoPlaybackCoordinator {
                     lockDepthRange: request.lockDepthRange,
                     autoCutDetection: request.autoCutDetection,
                     isSwapped: request.isSwapped,
+                    isNegativeInverted: request.isNegativeInverted,
                     inputSource: request.inputSource,
                     preserveHDR: request.preserveHDR,
                     toneOptions: request.toneOptions,
@@ -548,15 +559,27 @@ final class StereoVideoPlaybackCoordinator {
     nonisolated private static func inferAndBuildFrameResult(
         session: any StereoVideoDepthSessionManaging,
         backend: StereoVideoPlaybackBackend,
-        cgImage: CGImage,
+        chromaSmoother: VideoTemporalChromaSmoother,
         decoded: StereoVideoPlaybackBackend.DecodedPreviewFrame,
         request: SeekRequest,
         generation: Int,
         isWarmupRefined: Bool
     ) -> RenderedFrameResult {
+        // Stage 0: 入力正規化（ネガポジ反転は必ず深度推論より前に適用）
+        var stage0RGB = decoded.rgb
+        if request.isNegativeInverted {
+            StereoImageComposer.invertNegativeRGB(&stage0RGB)
+        }
+        let stage0CG = TwoDToStereoDepthSynthesizer.createCGImage(
+            from: stage0RGB,
+            width: decoded.width,
+            height: decoded.height
+        ) ?? decoded.cgImage
+
+        // Stage 1: 単眼深度推論
         let dOut = session.processVideoFrame(
-            cgImage: cgImage,
-            rgb24: decoded.rgb,
+            cgImage: stage0CG,
+            rgb24: stage0RGB,
             width: decoded.width,
             height: decoded.height,
             targetDisparityPercent: request.targetDisparityPercent,
@@ -565,8 +588,24 @@ final class StereoVideoPlaybackCoordinator {
             lockDepthRange: request.lockDepthRange,
             autoCutDetection: request.autoCutDetection
         )
+
+        // Stage 2: 単眼ファースト動画復元・鮮鋭化・DDColor AI 彩色 ＋ 動き適応・時間クロマ EMA
+        let stage2MonoRGB = StereoVintageRestorationEngine.applyVideoMonoPipeline(
+            stage0RGB: stage0RGB,
+            width: decoded.width,
+            height: decoded.height,
+            toneOptions: request.toneOptions,
+            detailOptions: request.detailOptions,
+            colorOptions: request.colorOptions,
+            isLivePlayback: request.isPlaybackFrame,
+            chromaSmoother: chromaSmoother,
+            isSceneCut: dOut.cutDetected || request.resetSession || !request.isPlaybackFrame,
+            temporalSmoothing: request.temporalSmoothing
+        )
+
+        // Stage 3: 復元・彩色済み単眼フレーム ＋ Stage 1 深度から DIBR L/R 合成
         let (leftRGB, rightRGB) = backend.synthesizeStereoPair(
-            decoded.rgb,
+            stage2MonoRGB,
             decoded.width,
             decoded.height,
             dOut.disparityMap,
@@ -591,7 +630,7 @@ final class StereoVideoPlaybackCoordinator {
             generation: generation,
             sourceURL: request.url,
             actualSeconds: decoded.actualSeconds,
-            baseRGB: decoded.rgb,
+            baseRGB: stage0RGB,
             width: decoded.width,
             height: decoded.height,
             disparityMap: dOut.disparityMap,
