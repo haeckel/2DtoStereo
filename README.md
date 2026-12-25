@@ -1,6 +1,6 @@
 # 2DtoStereo 🌌👓
 
-[![Version](https://img.shields.io/badge/version-0.1.1-38BDF8.svg)](https://2dtostereo.p-media.jp/)
+[![Version](https://img.shields.io/badge/version-0.1.2-38BDF8.svg)](https://2dtostereo.p-media.jp/)
 [![Platform](https://img.shields.io/badge/platform-macOS%2014.0+-lightgrey.svg)](https://apple.co/macos)
 [![Technology](https://img.shields.io/badge/tech-2D%E2%86%923D%20%7C%20LaMa%20DIBR%20%7C%20Depth%20Pro%202%20Stateful%20%7C%20MV--HEVC-2E90FA.svg)](https://2dtostereo.p-media.jp/)
 

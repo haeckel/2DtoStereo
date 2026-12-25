@@ -1,4 +1,32 @@
 ================================================================================
+2DtoStereo v0.1.2 リリースノート / Release Notes (2026.12.25)
+================================================================================
+
+[ja]
+2DtoStereo v0.1.2 — 超軽量化（970 MB → 79 MB）・共通 AI モデル管理・AI 彩色 2 モード刷新
+- アプリ容量を 970 MB → 79 MB へ大幅削減：同梱していた `DDColor-Large` を実機検証済み FP16 版
+  （サイズ半減・約 1.35〜1.46 倍高速・知覚無劣化）として GitHub Releases（`haeckel/StereoStudio-Models`）
+  からのオンデマンド導入へ移行し、リソース重複も整理。
+- 全 5 アプリ共通 AI モデル管理：`~/Library/Application Support/StereoStudio/Models/` を既定保存先とし、
+  深度 9 種＋補助 3 種（`DDColor-Large FP16` / `DDColor Tiny` / `LaMa`）をアプリ間で重複なく共有。
+  1 クリック取得／削除・一括メモリ解放・補助モデル管理 UI・インスペクタ導入導線を追加。
+- AI 彩色 2 モードの表現刷新：`Natural Full Color (AI)` に暗部クロマガード（低輝度マゼンタ／青紫暴走抑制）
+  を追加し、`1890s Hand-Tinted (Watercolor)` を透明水彩ウォッシュ・暗部/明部透明抜け・鶏卵紙温かみ連動へ刷新
+  （`Warmth` は 1890s 専用化）。
+
+[en]
+2DtoStereo v0.1.2 — Ultra-Light Bundle (970 MB → 79 MB), Shared AI Model Manager & Revamped AI Colorization
+- Major bundle size reduction (970 MB → 79 MB): migrated bundled `DDColor-Large` to an on-demand,
+  device-verified FP16 model from GitHub Releases (`haeckel/StereoStudio-Models`) — half the size,
+  ~1.35–1.46x faster, with no perceptible quality loss — and cleaned up duplicate resources.
+- Unified 5-app AI model management under `~/Library/Application Support/StereoStudio/Models/`
+  sharing 9 depth models + 3 auxiliary models (`DDColor-Large FP16`, `DDColor Tiny`, `LaMa`) with
+  one-click download/delete, unified memory release, auxiliary model UI, and inspector install guidance.
+- Revamped two-mode AI colorization: added dark-region chroma guard to `Natural Full Color (AI)`
+  and redesigned `1890s Hand-Tinted (Watercolor)` with transparent watercolor wash, shadow/highlight
+  transparency, and albumen-paper warmth coupling (`Warmth` scoped exclusively to 1890s mode).
+
+================================================================================
 2DtoStereo v0.1.1 リリースノート / Release Notes (2026.12.24)
 ================================================================================
 
