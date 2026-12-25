@@ -654,7 +654,15 @@ struct TwoDToStereoInspectorView: View {
                     }
 
                     sliderRow("Color Strength", value: $vm.colorStrength, range: 0...1, defaultValue: 0.70, tint: .brightPink)
+                        .disabled(vm.colorMode == .off)
+                        .opacity(vm.colorMode == .off ? 0.45 : 1.0)
+
                     sliderRow("Paper & Dye Warmth", value: $vm.paperWarmth, range: 0...1, defaultValue: 0.30, tint: .brightAmber)
+                        .disabled(vm.colorMode != .handTinted1890s)
+                        .opacity(vm.colorMode != .handTinted1890s ? 0.40 : 1.0)
+                        .help(vm.colorMode == .handTinted1890s
+                              ? "1890s 手彩色の鶏卵紙・染料の温かみを調整します"
+                              : "1890s Hand-Tinted (Watercolor) モード専用の紙地・染料トーン設定です")
 
                     Text(LocalizedStringKey(vm.isVideoLoaded ? "Video Colorization Temporal Hint" : "Colorization 2D Hint"))
                         .appSystemFont(size: 10.5)
