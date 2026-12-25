@@ -32,7 +32,6 @@
 		T20100000000000000000025 /* help_ja.html in Resources */ = {isa = PBXBuildFile; fileRef = T20200000000000000000025 /* help_ja.html */; };
 		T20100000000000000000026 /* help_en.html in Resources */ = {isa = PBXBuildFile; fileRef = T20200000000000000000026 /* help_en.html */; };
 		T20100000000000000000027 /* NAFNetDeblur.mlmodelc in Resources */ = {isa = PBXBuildFile; fileRef = T20200000000000000000027 /* NAFNetDeblur.mlmodelc */; };
-		T20100000000000000000028 /* StereoColorizer.mlmodelc in Resources */ = {isa = PBXBuildFile; fileRef = T20200000000000000000028 /* StereoColorizer.mlmodelc */; };
 		T20100000000000000000900 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = T20200000000000000000900 /* Localizable.strings */; };
 		T20100000000000000000950 /* StereoStudioCore in Frameworks */ = {isa = PBXBuildFile; productRef = T20800000000000000000001 /* StereoStudioCore */; };
 		T20100000000000000000951 /* StereoCore in Frameworks */ = {isa = PBXBuildFile; productRef = T20800000000000000000002 /* StereoCore */; };
@@ -65,7 +64,6 @@
 		T20200000000000000000025 /* help_ja.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = help_ja.html; sourceTree = "<group>"; };
 		T20200000000000000000026 /* help_en.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = help_en.html; sourceTree = "<group>"; };
 		T20200000000000000000027 /* NAFNetDeblur.mlmodelc */ = {isa = PBXFileReference; lastKnownFileType = folder; path = NAFNetDeblur.mlmodelc; sourceTree = "<group>"; };
-		T20200000000000000000028 /* StereoColorizer.mlmodelc */ = {isa = PBXFileReference; lastKnownFileType = folder; path = StereoColorizer.mlmodelc; sourceTree = "<group>"; };
 		T20200000000000000000901 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/Localizable.strings; sourceTree = "<group>"; };
 		T20200000000000000000902 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		T20200000000000000000999 /* 2DtoStereo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = 2DtoStereo.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -156,7 +154,6 @@
 				T20200000000000000000025 /* help_ja.html */,
 				T20200000000000000000026 /* help_en.html */,
 				T20200000000000000000027 /* NAFNetDeblur.mlmodelc */,
-				T20200000000000000000028 /* StereoColorizer.mlmodelc */,
 				T20200000000000000000900 /* Localizable.strings */,
 			);
 			path = Resources;
@@ -237,7 +234,6 @@
 				T20100000000000000000025 /* help_ja.html in Resources */,
 				T20100000000000000000026 /* help_en.html in Resources */,
 				T20100000000000000000027 /* NAFNetDeblur.mlmodelc in Resources */,
-				T20100000000000000000028 /* StereoColorizer.mlmodelc in Resources */,
 				T20100000000000000000900 /* Localizable.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

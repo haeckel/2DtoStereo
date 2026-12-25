@@ -26,8 +26,7 @@ let package = Package(
             ],
             path: "Sources/TwoDToStereo",
             exclude: [
-                "Resources/NAFNetDeblur.mlmodelc",
-                "Resources/StereoColorizer.mlmodelc"
+                "Resources/NAFNetDeblur.mlmodelc"
             ],
             resources: [
                 .process("Resources/Assets.xcassets"),

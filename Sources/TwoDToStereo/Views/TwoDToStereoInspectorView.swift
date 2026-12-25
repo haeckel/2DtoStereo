@@ -591,6 +591,55 @@ struct TwoDToStereoInspectorView: View {
                 isExpanded: .constant(true)
             ) {
                 VStack(alignment: .leading, spacing: 12) {
+                    if let resolvedColorizer = StereoVintageRestorationEngine.resolveColorizerModel(preferred: settings.preferredColorizerModel) {
+                        HStack(spacing: 6) {
+                            Circle()
+                                .fill(Color.brightTeal)
+                                .frame(width: 6, height: 6)
+                            Text(resolvedColorizer.model?.shortLabel ?? "StereoColorizer")
+                                .appSystemFont(size: 10.5, weight: .semibold)
+                                .foregroundColor(.white.opacity(0.9))
+                                .lineLimit(1)
+                            Spacer()
+                            Button("設定…") {
+                                settings.selectedSettingsTab = .aiModels
+                                openSettings()
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.mini)
+                        }
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 5)
+                        .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 6))
+                    } else {
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack(alignment: .top, spacing: 6) {
+                                Image(systemName: "arrow.down.circle.fill")
+                                    .font(.system(size: 11, weight: .semibold))
+                                    .foregroundColor(.brightAmber)
+                                    .padding(.top, 1)
+                                Text("DDColor AI 彩色モデル未導入（手彩色フォールバック動作中）")
+                                    .appSystemFont(size: 10.5, weight: .medium)
+                                    .foregroundColor(.white.opacity(0.9))
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            Button {
+                                settings.selectedSettingsTab = .aiModels
+                                openSettings()
+                            } label: {
+                                Label("AI 彩色モデルを導入...", systemImage: "square.and.arrow.down")
+                                    .appSystemFont(size: 10.5, weight: .semibold)
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .tint(.brightPink)
+                            .controlSize(.small)
+                        }
+                        .padding(8)
+                        .background(Color.brightAmber.opacity(0.12), in: RoundedRectangle(cornerRadius: 7))
+                        .overlay(RoundedRectangle(cornerRadius: 7).stroke(Color.brightAmber.opacity(0.35), lineWidth: 0.8))
+                    }
+
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Colorization Mode").appSystemFont(size: 11, weight: .semibold).foregroundColor(.secondary)
                         Picker("Colorization Mode", selection: Binding(

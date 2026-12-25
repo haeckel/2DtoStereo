@@ -43,6 +43,25 @@ public final class TwoDToStereoSettings: ObservableObject {
         set { depthModelEngineRaw = newValue.rawValue }
     }
 
+    @Published public var preferredColorizerModelRaw: String = UserDefaults.standard.string(forKey: "T2S.preferredColorizerModel") ?? StudioAuxiliaryModel.ddColorLarge.rawValue {
+        didSet {
+            UserDefaults.standard.set(preferredColorizerModelRaw, forKey: "T2S.preferredColorizerModel")
+        }
+    }
+
+    public var preferredColorizerModel: StudioAuxiliaryModel {
+        get {
+            if let model = StudioAuxiliaryModel(rawValue: preferredColorizerModelRaw), model.isColorizerModel {
+                return model
+            }
+            return .ddColorLarge
+        }
+        set {
+            guard newValue.isColorizerModel else { return }
+            preferredColorizerModelRaw = newValue.rawValue
+        }
+    }
+
     @Published public var releaseAIModelsAfterGeneration: Bool = UserDefaults.standard.object(forKey: "T2S.releaseAIModelsAfterGeneration") as? Bool ?? true {
         didSet {
             UserDefaults.standard.set(releaseAIModelsAfterGeneration, forKey: "T2S.releaseAIModelsAfterGeneration")

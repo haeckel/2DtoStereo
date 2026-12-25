@@ -1,5 +1,6 @@
 import Foundation
 import StereoCore
+import StereoStudioCore
 
 /// 動画 AI 彩色（DDColor）向け 動き適応・時間クロマ平滑化（Motion-Adaptive Temporal Chroma EMA）
 /// - 静止背景（輝度差 `|Y_curr - Y_prev|` が小さい領域）は前フレームのクロマを強めに EMA ブレンドして色フリッカーを抑制
@@ -134,12 +135,18 @@ enum StereoVintageRestorationEngine {
         let colorOptions: StereoColorizationOptions
     }
 
+    struct ResolvedColorizerModel: Equatable, Sendable {
+        let url: URL
+        let model: StudioAuxiliaryModel?
+        let ownerFolder: String?
+    }
+
     static var isCoreMLDeblurAvailable: Bool {
         resolveDeblurModelURL() != nil
     }
 
     static var isCoreMLColorizerAvailable: Bool {
-        resolveColorizerModelURL() != nil
+        resolveColorizerModel() != nil
     }
 
     /// キャッシュ済みの復元・彩色 Core ML モデル（NAFNetDeblur / StereoColorizer）をメモリから一括解放する
@@ -154,10 +161,38 @@ enum StereoVintageRestorationEngine {
         return nil
     }
 
-    static func resolveColorizerModelURL() -> URL? {
-        if let u = Bundle.twoDToStereoResourceURL(forResource: "StereoColorizer", withExtension: "mlmodelc") { return u }
-        if let u = Bundle.twoDToStereoResourceURL(forResource: "StereoColorizer", withExtension: "mlpackage") { return u }
+    /// AI 彩色モデルを探索する。
+    /// 優先順位: `StudioModelLocator` 共有フォルダ（優先設定モデル → 他方の DDColor モデルへ自動フォールバック）→ `Bundle.main`（後方互換）
+    static func resolveColorizerModel(
+        preferred: StudioAuxiliaryModel = TwoDToStereoSettings.shared.preferredColorizerModel,
+        overrideAppSupportBaseURL: URL? = nil,
+        includeBundleFallback: Bool = true
+    ) -> ResolvedColorizerModel? {
+        let primary: StudioAuxiliaryModel = preferred.isColorizerModel ? preferred : .ddColorLarge
+        let secondary: StudioAuxiliaryModel = (primary == .ddColorLarge) ? .ddColorTiny : .ddColorLarge
+
+        for candidate in [primary, secondary] {
+            if let hit = candidate.locateInstalledModel(
+                preferredAppFolder: TwoDToStereoDepthSynthesizer.appFolderName,
+                overrideAppSupportBaseURL: overrideAppSupportBaseURL
+            ) {
+                return ResolvedColorizerModel(url: hit.url, model: candidate, ownerFolder: hit.ownerFolder)
+            }
+        }
+
+        if includeBundleFallback {
+            if let u = Bundle.twoDToStereoResourceURL(forResource: "StereoColorizer", withExtension: "mlmodelc") {
+                return ResolvedColorizerModel(url: u, model: .ddColorLarge, ownerFolder: nil)
+            }
+            if let u = Bundle.twoDToStereoResourceURL(forResource: "StereoColorizer", withExtension: "mlpackage") {
+                return ResolvedColorizerModel(url: u, model: .ddColorLarge, ownerFolder: nil)
+            }
+        }
         return nil
+    }
+
+    static func resolveColorizerModelURL() -> URL? {
+        resolveColorizerModel()?.url
     }
 
     /// 動画フレーム向けのトーン安全ガードレール：
