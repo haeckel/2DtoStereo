@@ -2,35 +2,6 @@ import AppKit
 import StereoStudioCore
 import SwiftUI
 
-extension AboutBrandInfo {
-    static let twoDToStereo = AboutBrandInfo(
-        prefixTitle: "2Dto",
-        suffixTitle: "Stereo",
-        badgeLetter: "2",
-        subtitleKey: nil,
-        engineTagline: "2D Photo & Video to Stereoscopic 3D / Spatial Media Studio",
-        fallbackVersion: "0.1.1",
-        fallbackBuild: "1",
-        websiteURL: URL(string: "https://2dtostereo.p-media.jp/"),
-        websiteLabel: "2dtostereo.p-media.jp",
-        copyrightText: "© 2026 StereoStudio Labs / P-Media. All rights reserved.",
-        windowWidth: 540,
-        windowHeight: 390
-    )
-}
-
-extension StudioUpdateBrandConfig {
-    static let twoDToStereo = StudioUpdateBrandConfig(
-        appName: "2DtoStereo",
-        bundleIdentifier: "jp.p-media.2DtoStereo",
-        updateJsonURL: URL(string: "https://2dtostereo.p-media.jp/update.json")!,
-        websiteURL: URL(string: "https://2dtostereo.p-media.jp")!,
-        fallbackVersion: "0.1.1",
-        skippedVersionDefaultsKey: "2DtoStereo_SkippedVersion",
-        defaultDMGFileName: "2DtoStereo.dmg"
-    )
-}
-
 final class TwoDToStereoAppDelegate: NSObject, NSApplicationDelegate {
     weak var vm: TwoDToStereoViewModel?
 
@@ -157,7 +128,7 @@ struct TwoDToStereoApp: App {
                 Divider()
 
                 Menu(String(localized: "Send to Studio")) {
-                    ForEach(StudioAppTarget.allCases, id: \.self) { target in
+                    ForEach(StudioAppTarget.otherApps(excluding: .twoDToStereo), id: \.self) { target in
                         Button(target.displayName) {
                             vm.sendToStudioApp(target)
                         }

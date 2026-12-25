@@ -77,7 +77,7 @@ struct TwoDToStereoSettingsView: View {
                 }
                 Spacer()
                 Button("モデルフォルダを開く") {
-                    let dir = StudioModelLocator.preferredStorageDirectory(appFolder: TwoDToStereoDepthSynthesizer.appFolderName)
+                    let dir = StudioModelLocator.sharedModelsDirectory(subpath: "Models", createIfMissing: true)
                     NSWorkspace.shared.open(dir)
                 }
                 .controlSize(.small)

@@ -243,6 +243,9 @@ final class StereoVideoPlaybackCoordinator {
 
         session?.endSession(releaseModel: releaseModel)
         session = nil
+        if releaseModel {
+            StereoVintageRestorationEngine.releaseCachedModels()
+        }
         chromaSmoother.reset()
         activeURL = nil
     }

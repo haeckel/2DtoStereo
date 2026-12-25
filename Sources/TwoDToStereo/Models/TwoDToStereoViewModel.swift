@@ -758,6 +758,9 @@ final class TwoDToStereoViewModel: ObservableObject {
                     useLaMaCleanPlate: lama,
                     autoCropBorders: crop
                 )
+                if releaseAfter {
+                    TwoDToStereoDepthSynthesizer.shared.releaseCachedModels()
+                }
                 let erg = StereoWindowOptimizer.WindowErgonomicsResult(
                     hasWindowViolationRisk: setup.hasWindowViolationRisk,
                     requiresFloatingWindow: setup.requiresFloatingWindow,
@@ -972,6 +975,7 @@ final class TwoDToStereoViewModel: ObservableObject {
         let detailOpts = appliedDetailOptions
         let colorOpts = appliedColorOptions
         let useCoreMLRestore = useBundledCoreMLForRestoration
+        let releaseAfter = TwoDToStereoSettings.shared.releaseAIModelsAfterGeneration
 
         photoPostTask?.cancel()
         photoPostTask = Task { [weak self] in
@@ -1005,6 +1009,9 @@ final class TwoDToStereoViewModel: ObservableObject {
                     useLaMaCleanPlate: effectiveLaMa,
                     autoCropBorders: crop
                 )
+                if releaseAfter {
+                    TwoDToStereoDepthSynthesizer.shared.releaseCachedModels()
+                }
                 return (mono, sL, sR)
             }.value
             if Task.isCancelled { return }

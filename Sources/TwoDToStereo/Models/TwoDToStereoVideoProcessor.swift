@@ -217,6 +217,9 @@ public final class TwoDToStereoVideoProcessor: @unchecked Sendable {
 
         defer {
             session.endSession(releaseModel: releaseAfterExport)
+            if releaseAfterExport {
+                StereoVintageRestorationEngine.releaseCachedModels()
+            }
         }
 
         return try await withCheckedThrowingContinuation { continuation in

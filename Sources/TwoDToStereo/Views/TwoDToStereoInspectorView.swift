@@ -849,7 +849,7 @@ struct TwoDToStereoInspectorView: View {
                 isExpanded: .constant(true)
             ) {
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
-                    ForEach(StudioAppTarget.allCases, id: \.self) { target in
+                    ForEach(StudioAppTarget.otherApps(excluding: .twoDToStereo), id: \.self) { target in
                         Button {
                             vm.sendToStudioApp(target)
                         } label: {
