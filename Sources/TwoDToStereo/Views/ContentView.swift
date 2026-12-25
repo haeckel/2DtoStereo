@@ -211,6 +211,12 @@ struct ContentView: View {
         .sheet(isPresented: $isShowingUpdateSheet) {
             StudioUpdateNotificationSheet(manager: updateManager)
         }
+        .onAppear {
+            if updateManager.updateAvailable {
+                isShowingUpdateSheet = true
+            }
+            updateManager.checkForUpdates()
+        }
         .onChange(of: updateManager.updateAvailable) { _, available in
             if available { isShowingUpdateSheet = true }
         }

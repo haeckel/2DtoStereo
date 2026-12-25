@@ -1,4 +1,19 @@
 ================================================================================
+2DtoStereo v0.2.1 リリースノート / Release Notes (2026.12.25)
+Edition: 2026.12 · Shared Model Hub（共通モデル基盤エディション）
+================================================================================
+
+[ja]
+2DtoStereo v0.2.1 — 起動時自動アップデートチェック修正パッチ
+- アプリ起動時に自動アップデート確認（`StudioUpdateManager.shared.checkForUpdates()`）が
+  実行されるよう修正し、新バージョン公開時に自動で更新通知が表示されるようにしました。
+
+[en]
+2DtoStereo v0.2.1 — Startup Auto-Update Check Fix
+- Fixed startup automatic update checking (`StudioUpdateManager.shared.checkForUpdates()`)
+  so new release notifications appear automatically on launch.
+
+================================================================================
 2DtoStereo v0.2.0 リリースノート / Release Notes (2026.12.25)
 Edition: 2026.12 · Shared Model Hub（共通モデル基盤エディション）
 ================================================================================
