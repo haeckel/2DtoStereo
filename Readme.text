@@ -1,4 +1,25 @@
 ================================================================================
+2DtoStereo v0.2.0 リリースノート / Release Notes (2026.12.25)
+Edition: 2026.12 · Shared Model Hub（共通モデル基盤エディション）
+================================================================================
+
+[ja]
+2DtoStereo v0.2.0 — 2026.12 · Shared Model Hub マイルストーンリリース
+- 全 5 アプリ共通 AI モデル基盤（`~/Library/Application Support/StereoStudio/Models/`、深度 9 種＋補助 3 種）
+  および `StereoStudioCore v1.0.0` マイルストーンへ完全統合。
+- 超軽量化（970 MB → 79 MB）・DDColor-Large FP16 オンデマンド共有・AI 彩色 2 モード刷新・
+  補助モデル管理 UI・インスペクタ導入導線を正式マイナーマイルストーンとして集大成。
+- About 画面に共通エディション名（`2026.12 · Shared Model Hub`）を表示。
+
+[en]
+2DtoStereo v0.2.0 — 2026.12 · Shared Model Hub Milestone Release
+- Fully unified on the 5-app shared AI model hub (`~/Library/Application Support/StereoStudio/Models/`,
+  9 depth + 3 auxiliary models) and `StereoStudioCore v1.0.0`.
+- Consolidates the ultra-light bundle (970 MB → 79 MB), on-demand DDColor-Large FP16 sharing,
+  revamped two-mode AI colorization, auxiliary model UI, and inspector install guidance.
+- Displays the shared edition label (`2026.12 · Shared Model Hub`) in the About window.
+
+================================================================================
 2DtoStereo v0.1.2 リリースノート / Release Notes (2026.12.25)
 ================================================================================
 
