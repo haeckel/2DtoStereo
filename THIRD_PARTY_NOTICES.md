@@ -13,8 +13,9 @@
 
 ## 3. DDColor (Dual Decoders Colorization)
 - **Authors**: Xiaoyang Kang, Tao Yang, Wenqi Ouyang, Peiran Ren, Lingzhi Li, Xuansong Xie (DAMO Academy, Alibaba Group, ICCV 2023)
-- **Role**: On-device monochrome photo and video AI colorization (`StereoColorizer` / `DDColor-Large Artistic` and `DDColor-Tiny-CoreML`).
+- **Role**: On-demand shared monochrome photo and video AI colorization (`DDColor-Large FP16` and `DDColor-Tiny-CoreML`, stored under `~/Library/Application Support/StereoStudio/Models/`).
 - **Source**: [https://github.com/piddnad/DDColor](https://github.com/piddnad/DDColor)
+- **Core ML Package (Large FP16)**: [https://github.com/haeckel/StereoStudio-Models](https://github.com/haeckel/StereoStudio-Models) (On-demand GitHub Releases distribution)
 - **Core ML Package (Tiny)**: [https://huggingface.co/mlboydaisuke/DDColor-Tiny-CoreML](https://huggingface.co/mlboydaisuke/DDColor-Tiny-CoreML) (Core ML conversion by Daisuke Majima)
 - **License**: Apache License, Version 2.0 ([http://www.apache.org/licenses/LICENSE-2.0](http://www.apache.org/licenses/LICENSE-2.0))
 

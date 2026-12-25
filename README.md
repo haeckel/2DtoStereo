@@ -12,10 +12,15 @@ Built as the dedicated 2D-to-3D conversion studio in the **StereoStudio Labs** f
 
 ## 🚀 Key Features
 
-### ✨ v0.1.1 New: Video AI Colorization (Motion-Adaptive EMA), 3-Stage Monocular Pipeline & 50% Smaller App Bundle
+### ✨ v0.1.2 New: Ultra-Light Bundle (970 MB → 79 MB), Shared AI Model Manager & Revamped 2-Mode AI Colorization
+- **📦 アプリ容量の大幅削減（970 MB → 79 MB）**: 同梱していた `DDColor-Large` を実機検証済み FP16 版（サイズ半減・約 1.35〜1.46 倍高速・知覚無劣化）として GitHub Releases（`haeckel/StereoStudio-Models`）からのオンデマンド導入へ移行し、リソース重複も整理。
+- **🧠 全 5 アプリ共通 AI モデル管理**: `~/Library/Application Support/StereoStudio/Models/` を既定保存先とし、深度 9 種＋補助 3 種（`DDColor-Large FP16` / `DDColor Tiny` / `LaMa`）をアプリ間で重複なく共有。1 クリック取得／削除・一括メモリ解放・補助モデル管理 UI・インスペクタ導入導線を追加。
+- **🎨 AI 彩色 2 モードの表現刷新**: `Natural Full Color (AI)` に暗部クロマガード（低輝度マゼンタ／青紫暴走抑制）を追加し、`1890s Hand-Tinted (Watercolor)` を透明水彩ウォッシュ・暗部/明部透明抜け・鶏卵紙温かみ連動へ刷新（`Warmth` は 1890s 専用化）。
+
+### v0.1.1: Video AI Colorization (Motion-Adaptive EMA), 3-Stage Monocular Pipeline & 3-Tab UI
 - **🎬 動画 AI 彩色・ネガポジ反転・NAFNet 正式対応 & 動き適応時間クロマ EMA**: 動画 2D→3D 変換時に DDColor AI 彩色・ネガポジ反転・NAFNet 光学デブラーを正式サポートし、動き適応型時間クロマ EMA 平滑化で色チラつきとゴーストを抑制。
 - **⚡️ 単眼ファースト 3 段キャッシュパイプライン & 復元前立体比較**: 単眼側で復元・彩色を行ってから DIBR 合成する 3 段キャッシュ構成・復元前立体比較・動画ガードレールを実装。
-- **🧩 3 タブ純化・UI 統一・アプリサイズ半減**: 台紙 UI を撤去して 3 タブ構成へ純化し、ウェルカム画面・右寄せインスペクターツールバー・光学レチクル背景を統一。Core ML モデル二重同梱を解消し `.app` サイズを約 2.0 GB → 約 1.0 GB へ軽量化。
+- **🧩 3 タブ純化・UI 統一**: 台紙 UI を撤去して 3 タブ構成へ純化し、ウェルカム画面・右寄せインスペクターツールバー・光学レチクル背景を統一。
 
 - **🧠 9 On-Device Core ML Depth Engines (Cross-App Shared)**: Apple Depth Pro 2 (Small / Base / Large), Apple Depth Pro, MoGe-2 (ViT-B / ViT-L), Depth Anything 3, and Depth Anything V2 (Large / Small).
 - **⚡️ LaMa AI Clean-Plate Metal DIBR**: Forward Z-buffer Metal warping with LaMa background clean-plate inpainting and automatic occlusion border cropping.
