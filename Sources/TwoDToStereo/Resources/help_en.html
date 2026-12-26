@@ -5,96 +5,244 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>2DtoStereo Manual (v0.2.1)</title>
 <style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0;
+    background: #0B0D12; color: #E5E9F0;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+  }
   :root {
     --bg: #0B0D12;
     --surface: #131722;
+    --surface-2: #192030;
     --border: rgba(255,255,255,0.1);
     --text: #E5E9F0;
     --muted: #9BA3B4;
     --accent: #38BDF8;
+    --accent-strong: #2E90FA;
   }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; padding: 28px 34px;
-    background: var(--bg); color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-    line-height: 1.65; font-size: 14px;
+  .manual-wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 36px 24px 68px;
+    line-height: 1.72;
+    font-size: 14.5px;
   }
-  h1 { font-size: 26px; margin: 0 0 8px; color: #fff; }
-  h2 { font-size: 18px; margin: 28px 0 12px; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  .manual-wrap h1 { font-size: 28px; margin: 10px 0 10px; color: #fff; }
+  .manual-wrap h2 { font-size: 19px; margin: 34px 0 12px; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 6px; scroll-margin-top: 96px; }
+  .manual-wrap h3 { font-size: 15.5px; margin: 18px 0 8px; color: #fff; }
+  .manual-wrap p, .manual-wrap li { color: var(--text); }
+  .manual-wrap a { color: var(--accent); }
   .badge {
     display: inline-block; padding: 3px 10px; border-radius: 999px;
     background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.45);
     color: var(--accent); font-size: 11px; font-weight: 700; margin-right: 6px;
   }
-  .card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 12px; padding: 16px 18px; margin: 12px 0;
+  .toc-pills {
+    display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 24px;
   }
-  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-  th, td { border-bottom: 1px solid var(--border); padding: 8px 10px; text-align: left; }
-  th { color: var(--muted); font-size: 12px; }
-  kbd {
+  .toc-pill {
+    display: inline-block; padding: 6px 12px; border-radius: 999px;
+    background: rgba(56,189,248,0.10); border: 1px solid rgba(56,189,248,0.32);
+    color: #E0F2FE !important; text-decoration: none; font-size: 12.5px; font-weight: 600;
+  }
+  .toc-pill:hover { background: rgba(56,189,248,0.22); border-color: var(--accent); }
+  .manual-wrap .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px 20px; margin: 12px 0;
+  }
+  .callout {
+    background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.28);
+    border-left: 4px solid var(--accent); border-radius: 10px;
+    padding: 14px 18px; margin: 14px 0;
+  }
+  .callout.warn {
+    background: rgba(245,158,11,0.08); border-color: rgba(245,158,11,0.3);
+    border-left-color: #F59E0B;
+  }
+  .grid-2 {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin: 12px 0;
+  }
+  .mini-box {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 16px;
+  }
+  .mini-box h3 { margin-top: 0; font-size: 14.5px; color: var(--accent); }
+  .manual-wrap table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13.5px; }
+  .manual-wrap th, .manual-wrap td { border-bottom: 1px solid var(--border); padding: 9px 10px; text-align: left; vertical-align: top; }
+  .manual-wrap th { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .manual-wrap kbd {
     display: inline-block; padding: 2px 6px; border-radius: 5px;
     background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
     font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px;
   }
-  code {
+  .manual-wrap code {
     background: rgba(56,189,248,0.12); color: #BAE6FD;
     padding: 1px 5px; border-radius: 4px; font-size: 12.5px;
   }
+  .manual-wrap { padding: 24px 30px 44px; }
 </style>
 </head>
 <body>
-  <div>
-    <span class="badge">v0.2.1</span>
-    <span class="badge">StereoStudio Labs</span>
-    <span class="badge">Apple Silicon Native</span>
-  </div>
-  <h1>2DtoStereo User Guide</h1>
-  <p style="color:var(--muted);">
-    <strong>2DtoStereo</strong> is a native macOS Apple Silicon studio for converting 2D photographs and 2D videos into stereoscopic 3D and Apple Vision Pro Spatial Photos / Spatial Videos (MV-HEVC) using 9 on-device Core ML depth models and LaMa clean-plate Metal DIBR.
-  </p>
+  <main class="manual-wrap">
+    <div>
+      <span class="badge">v0.2.1</span>
+      <span class="badge">2026.12 · Shared Model Hub</span>
+      <span class="badge">StereoStudio Labs</span>
+      <span class="badge">Apple Silicon Native</span>
+    </div>
+    <h1>2DtoStereo User Guide &amp; Reference Manual</h1>
+    <p style="color:var(--muted);">
+      <strong>2DtoStereo</strong> is a native macOS Apple Silicon studio dedicated to converting standard 2D photos and 2D videos into Apple Vision Pro Spatial Photos (HEIC), Spatial Videos (MV-HEVC), Side-by-Side, Anaglyph, and Polarized 3D using 9 on-device Core ML depth engines and LaMa AI clean-plate Metal DIBR.
+    </p>
 
-  <h2>1. Quick Start</h2>
-  <div class="card">
-    <ol>
-      <li><strong>Open Media or Workspace Folder</strong>: Drag and drop 2D photos (JPG/PNG/HEIC/TIFF/WebP/AVIF/JXL) or 2D videos (MP4/MOV/M4V), or press <kbd>⇧</kbd><kbd>⌘</kbd><kbd>O</kbd> to browse a workspace folder.</li>
-      <li><strong>Install AI Depth Models</strong>: Open Preferences (<kbd>⌘</kbd><kbd>,</kbd> → AI Models) to download Core ML depth engines on demand. Models already installed for ViewStereo, DepthStereo, PanorStereo, or SplatStereo are automatically shared.</li>
-      <li><strong>Fine-Tune Depth &amp; Window</strong>: Adjust <em>Stereo Base (%)</em>, <em>Depth Offset</em>, and <em>Depth Gamma</em> in <code>Tab 0 (2D→3D)</code>. Videos support Depth Pro 2 stateful temporal inference, EMA smoothing, scene cut detection, HDR preservation, and SBS single-eye salvage.</li>
-      <li><strong>Export &amp; Batch Convert</strong>: Press <kbd>⌘</kbd><kbd>E</kbd> for single export, or <kbd>⇧</kbd><kbd>⌘</kbd><kbd>B</kbd> to batch-convert both <strong>photos and videos</strong> in a unified queue.</li>
-    </ol>
-  </div>
+    <div class="callout warn">
+      <strong>Development Status &amp; App Scope:</strong> 2DtoStereo is under active early development. It is purpose-built for <strong>converting monocular 2D photos and 2D videos into 3D</strong>. For restoring 19th-century stereoview cards, View-Master reels, Stereo Realist slides, or real two-eye stereo photos, use the flagship hub app <a href="https://viewstereo.p-media.jp/">ViewStereo</a>.
+    </div>
 
-  <h2>2. 3-Tab Studio Inspector</h2>
-  <div class="card">
-    <ul>
-      <li><strong>Tab 0 (⌥⌘1): 2D→3D &amp; Stereo Window</strong> — AI depth engine selector, Stereo Base, Depth Offset, Depth Gamma, LaMa clean-plate DIBR, auto-crop borders, disparity budget meter, and video temporal/HDR/SBS salvage controls.</li>
-      <li><strong>Tab 1 (⌥⌘2): Restore &amp; Colorize</strong> — Print tone presets, auto-levels, CLAHE local contrast, negative/positive inversion (<kbd>I</kbd>), on-device NAFNet-GoPro AI optical deblur, and on-demand shared DDColor AI colorization (DDColor-Large FP16 / DDColor Tiny in <code>~/Library/Application Support/StereoStudio/Models/</code>: Natural Full Color (AI) with dark-region chroma guard, and 1890s Hand-Tinted (Watercolor) with transparent watercolor wash &amp; 1890s-only Warmth).</li>
-      <li><strong>Tab 2 (⌥⌘3): Export &amp; Photo/Video Batch</strong> — 10 photo formats, 9 video formats (including MV-HEVC Spatial Video), 16-bit Depth &amp; RGB+D export, unified photo &amp; video batch conversion, Apple Photos spatial delivery, and Send to Studio handoff.</li>
-    </ul>
-  </div>
+    <nav class="toc-pills" aria-label="Contents">
+      <a class="toc-pill" href="#quickstart">1. Quick Start</a>
+      <a class="toc-pill" href="#models">2. 9+3 Shared AI Models</a>
+      <a class="toc-pill" href="#inspector">3. 3-Tab Inspector</a>
+      <a class="toc-pill" href="#video">4. Video 2D→3D &amp; AI Color</a>
+      <a class="toc-pill" href="#shortcuts">5. Keyboard Shortcuts</a>
+      <a class="toc-pill" href="#library">6. Library &amp; Ecosystem</a>
+      <a class="toc-pill" href="#faq">7. Troubleshooting</a>
+    </nav>
 
-  <h2>3. Keyboard Shortcuts</h2>
-  <div class="card">
-    <table>
-      <thead><tr><th>Shortcut</th><th>Action</th></tr></thead>
-      <tbody>
-        <tr><td><kbd>⌘</kbd> <kbd>O</kbd> / <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>O</kbd></td><td>Open Media / Open Workspace Folder</td></tr>
-        <tr><td><kbd>⌘</kbd> <kbd>E</kbd> / <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>B</kbd></td><td>Export / Batch Convert Photos &amp; Videos</td></tr>
-        <tr><td><kbd>⌘</kbd> <kbd>1</kbd> – <kbd>⌘</kbd> <kbd>8</kbd></td><td>Switch View Mode (SBS / LR·RL / Dubois / Color / Gray / Polarized / 2D / Depth Map)</td></tr>
-        <tr><td><kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>1</kbd> – <kbd>3</kbd></td><td>Jump to Inspector Tab 0 – Tab 2</td></tr>
-        <tr><td><kbd>X</kbd> / <kbd>I</kbd></td><td>Swap Left/Right / Invert Negative</td></tr>
-        <tr><td><kbd>←</kbd> / <kbd>→</kbd> / <kbd>Space</kbd></td><td>Previous / Next Item / Play &amp; Pause Video</td></tr>
-        <tr><td><kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>S</kbd></td><td>Start Full-Screen Stereo Slideshow</td></tr>
-        <tr><td><kbd>⌘</kbd> <kbd>S</kbd></td><td>Save Non-Destructive Sidecar (<code>.tstereo</code>)</td></tr>
-      </tbody>
-    </table>
-  </div>
+    <h2 id="quickstart">1. Quick Start (5-Minute Guide)</h2>
+    <div class="card">
+      <p>With on-demand DDColor model sharing, the app bundle is an ultra-light <strong>~79 MB</strong> notarized macOS application (macOS 14.0+, Apple Silicon recommended).</p>
+      <ol>
+        <li><strong>Open Media or a Workspace Folder</strong>: Drag and drop 2D photos (JPG / PNG / HEIC / TIFF / WebP / AVIF / JXL) or 2D videos (MP4 / MOV / M4V) into the window, or press <kbd>⌘</kbd><kbd>O</kbd> (single file) / <kbd>⇧</kbd><kbd>⌘</kbd><kbd>O</kbd> (workspace folder).</li>
+        <li><strong>Prepare Shared AI Models</strong>: Open <kbd>⌘</kbd><kbd>,</kbd> (<strong>Settings &gt; AI Models</strong>) and download a depth engine in one click (<strong>Apple Depth Pro 2 Small or Base</strong> is recommended to start) plus auxiliary models (<strong>LaMa</strong> / <strong>DDColor-Large FP16</strong>). Models already installed by other StereoStudio apps are shared automatically.</li>
+        <li><strong>Tune Depth, Restoration &amp; Color</strong>: Adjust <em>Stereo Base (%)</em>, <em>Depth Offset</em>, and <em>Depth Gamma</em> in <code>Tab 0 (2D→3D)</code>. Use <code>Tab 1 (Restore &amp; Colorize)</code> for vintage tone recovery, negative inversion, NAFNet deblurring, or DDColor AI colorization.</li>
+        <li><strong>Export or Batch Convert</strong>: Press <kbd>⌘</kbd><kbd>E</kbd> for single-item export, or <kbd>⇧</kbd><kbd>⌘</kbd><kbd>B</kbd> to batch-convert mixed <strong>photos and videos</strong> in one unified queue.</li>
+      </ol>
+    </div>
 
-  <h2>4. Non-Destructive Library &amp; Ecosystem Integration</h2>
-  <div class="card">
-    <p>All adjustment parameters and fast preview caches are saved non-destructively inside the centralized library (<code>~/Pictures/2DtoStereo Library.2dslib</code>) or lightweight sidecar files (<code>.tstereo</code>) without ever modifying your original photos or videos. You can also deliver spatial media directly to Apple Photos or hand off items straight to <strong>SplatStereo, DepthStereo, PanorStereo, and ViewStereo</strong> via <em>Send to Studio</em>.</p>
-  </div>
+    <h2 id="models">2. Choosing Among 9 Depth Models &amp; 3 Auxiliary Models</h2>
+    <div class="card">
+      <p>Since v0.2.0, downloaded models are stored in the cross-app folder <code>~/Library/Application Support/StereoStudio/Models/</code> and shared across all five apps (ViewStereo, 2DtoStereo, SplatStereo, DepthStereo, and PanorStereo) with zero duplicate downloads. Use Settings &gt; AI Models for one-click download, deletion, and unified memory release.</p>
+
+      <h3>2.1 9 Core ML Depth Engines</h3>
+      <table>
+        <thead><tr><th>Model</th><th>Best For</th><th>Highlights &amp; Size</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Apple Depth Pro 2 (Small / Base / Large)</strong></td><td>Video 2D→3D (Recommended) &amp; all-around stills</td><td>Combines Core ML <code>MLState</code> temporal consistency with metric depth to suppress video depth flicker (Small ~51 MB / Base ~188 MB / Large ~891 MB).</td></tr>
+          <tr><td><strong>Apple Depth Pro (1)</strong></td><td>High-detail portraits &amp; stills</td><td>Up to 1536×1536 sharp boundary detail—ideal for fine hair, foliage, and delicate silhouettes.</td></tr>
+          <tr><td><strong>MoGe-2 (ViT-B / ViT-L)</strong></td><td>Architecture, interiors &amp; geometric perspective</td><td>Microsoft Research geometry- and normal-focused engine (MIT) with clean planar perspective.</td></tr>
+          <tr><td><strong>Depth Anything 3 (DA3Mono-Large)</strong></td><td>General stills, landscapes &amp; complex scenes</td><td>Strong background separation and balanced contrast across wide scenes.</td></tr>
+          <tr><td><strong>Depth Anything V2 (Small / Large)</strong></td><td>Ultra-fast previews &amp; quick tests</td><td>Very fast inference for rapid previewing and lightweight batch tests.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>2.2 3 On-Demand Shared Auxiliary Models</h3>
+      <ul>
+        <li><strong>LaMa (Large Mask Inpainting)</strong>: Generates clean-plate background fills behind shifted foreground subjects to eliminate disocclusion gaps.</li>
+        <li><strong>DDColor-Large FP16</strong>: Device-verified FP16 neural colorization model (half the size, ~1.35–1.46× faster, no perceptible quality loss) fetched on demand from GitHub Releases (<code>haeckel/StereoStudio-Models</code>).</li>
+        <li><strong>DDColor Tiny</strong>: Lightweight, high-speed colorization model well suited for long videos or lower-memory systems.</li>
+      </ul>
+    </div>
+
+    <h2 id="inspector">3. 3-Tab Inspector Reference</h2>
+    <p>2DtoStereo uses a streamlined 3-tab inspector (<kbd>⌥</kbd><kbd>⌘</kbd><kbd>1</kbd>–<kbd>3</kbd>) backed by a <strong>monocular-first 3-stage cache pipeline</strong>, so restoration and colorization run once on the source image while stereo depth sliders respond instantaneously.</p>
+
+    <div class="grid-2">
+      <div class="mini-box">
+        <h3>Tab 0 (⌥⌘1): 2D→3D &amp; Stereo Window</h3>
+        <ul>
+          <li><strong>AI Depth Engine Picker</strong>: Switch among all 9 Core ML engines, with direct <em>Model Settings…</em> access if a model is not yet installed.</li>
+          <li><strong>Stereo Base (%) / Depth Offset / Depth Gamma</strong>: Real-time control of stereo strength, zero-parallax plane, and depth response curve.</li>
+          <li><strong>Stereo Depth Budget Meter</strong>: Displays near/far parallax percentages and window-violation warnings to stay within Percival's comfort zone.</li>
+          <li><strong>LaMa Clean-Plate DIBR &amp; Auto-Crop</strong>: Forward Z-buffer Metal warping with LaMa background fill and <code>Auto-Crop Occlusion Borders</code> to prevent edge stretching and ghosting.</li>
+        </ul>
+      </div>
+
+      <div class="mini-box">
+        <h3>Tab 1 (⌥⌘2): Restore &amp; Colorize</h3>
+        <ul>
+          <li><strong>Vintage Tone &amp; Contrast</strong>: 1860s Albumen / 1890s Warm Silver print tones, Auto-Level, and local contrast (CLAHE).</li>
+          <li><strong>Invert Negative / Positive (<kbd>I</kbd>)</strong>: One-click film negative / glass-plate inversion before restoration, colorization, and 3D conversion.</li>
+          <li><strong>NAFNet-GoPro AI Optical Deblur</strong>: On-device lens deblurring with foliage/texture protection to avoid binocular rivalry.</li>
+          <li><strong>Two-Mode AI Colorization (DDColor)</strong>:
+            <br>· <strong>Natural Full Color (AI)</strong>: Full-color synthesis with dark-region chroma guard to suppress shadow magenta/violet casts.
+            <br>· <strong>1890s Hand-Tinted (Watercolor)</strong>: Transparent watercolor wash with shadow/highlight transparency and albumen warmth (<em>Warmth</em> scoped to 1890s mode).</li>
+          <li><strong>Before/After Stereo Comparison</strong>: Toggle instant 3D comparison against the un-restored image.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Tab 2 (⌥⌘3): Export &amp; Unified Photo/Video Batch</h3>
+      <ul>
+        <li><strong>10 Still Export Formats</strong>: Apple Vision Pro <code>Spatial Photo (MV-HEVC HEIC)</code>, <code>Full / Half SBS</code>, <code>LR / RL</code>, <code>Dubois / Color / Gray Anaglyph</code>, <code>Polarized</code>, <code>Separate L/R</code>, <code>MPO</code>, and <code>2D</code>.</li>
+        <li><strong>9 Video Export Formats</strong>: Apple Vision Pro <code>Spatial Video (MV-HEVC .mov)</code>, <code>Full / Half SBS (.mp4)</code>, <code>LR / RL</code>, <code>Anaglyph</code>, <code>Separate L/R</code>, and <code>2D</code>.</li>
+        <li><strong>16-bit Depth &amp; RGB+D Export</strong>: Export <code>16-bit Depth</code> grayscale PNGs or side-by-side <code>16-bit RGB+D</code> PNGs for DepthStereo, PanorStereo, or external 3D tools.</li>
+        <li><strong>Unified Photo &amp; Video Batch (<kbd>⇧</kbd><kbd>⌘</kbd><kbd>B</kbd>)</strong>: Convert folders or multi-selected mixes of photos and videos sequentially with per-item recipes, recursive subfolder support, progress/cancellation controls, and automatic <code>2DtoStereo_Output</code> exclusion.</li>
+      </ul>
+    </div>
+
+    <h2 id="video">4. Video 2D→3D Pipeline, Video AI Colorization &amp; SBS Salvage</h2>
+    <div class="card">
+      <h3>4.1 Stateful Temporal Video Depth</h3>
+      <ul>
+        <li><strong>Apple Depth Pro 2 MLState (macOS 15+)</strong>: Propagates hidden temporal state across frames to structurally suppress depth flickering.</li>
+        <li><strong>Temporal Smoothing (EMA), Lock Depth Range &amp; Auto Cut Detection</strong>: Stabilizes depth across a shot while automatically resetting state on scene cuts or fades to black.</li>
+        <li><strong>Preserve HDR (10-bit HLG)</strong>: Preserves 10-bit HLG HDR dynamic range from modern cameras when exporting MV-HEVC Spatial Videos.</li>
+      </ul>
+
+      <h3>4.2 Video AI Colorization (Motion-Adaptive EMA), Negative Inversion &amp; NAFNet</h3>
+      <p>Monochrome films and vintage home videos can be directly converted with <strong>DDColor AI colorization</strong>, <strong>negative inversion</strong>, and <strong>NAFNet optical deblurring</strong>. <strong>Motion-Adaptive Temporal Chroma EMA</strong> suppresses color flicker on static backgrounds while accelerating adaptation on moving subjects to prevent chroma trailing ghosts, backed by built-in video restoration guardrails.</p>
+
+      <h3>4.3 Existing SBS 3D Video Single-Eye Salvage</h3>
+      <p>When you open an existing ultra-wide Side-by-Side 3D video, 2DtoStereo detects it and offers <strong>SBS → Left Eye</strong> or <strong>SBS → Right Eye</strong> extraction. Extract one clean eye from poorly aligned or overly deep SBS footage and re-synthesize a comfortable, violation-free 3D video (such as MV-HEVC).</p>
+    </div>
+
+    <h2 id="shortcuts">5. 8 Preview Modes &amp; Keyboard Shortcuts</h2>
+    <div class="card">
+      <table>
+        <thead><tr><th>Shortcut</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>⌘</kbd> <kbd>N</kbd></td><td>New Session (reset to initial state)</td></tr>
+          <tr><td><kbd>⌘</kbd> <kbd>O</kbd> / <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>O</kbd></td><td>Open 2D Photo / Video / Open Workspace Folder</td></tr>
+          <tr><td><kbd>⌘</kbd> <kbd>S</kbd></td><td>Save Non-Destructive Sidecar (<code>.tstereo</code>) &amp; Folder Settings</td></tr>
+          <tr><td><kbd>⌘</kbd> <kbd>E</kbd> / <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>B</kbd></td><td>Export Current Media / Unified Photo &amp; Video Batch Export</td></tr>
+          <tr><td><kbd>⌘</kbd> <kbd>Z</kbd> / <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>Z</kbd></td><td>Undo / Redo</td></tr>
+          <tr><td><kbd>⌘</kbd> <kbd>1</kbd> – <kbd>⌘</kbd> <kbd>8</kbd></td><td>Switch View Mode (SBS / LR·RL / Dubois / Color / Gray / Polarized / 2D / Depth Map)</td></tr>
+          <tr><td><kbd>X</kbd> / <kbd>I</kbd></td><td>Swap Left / Right / Invert Negative / Positive</td></tr>
+          <tr><td><kbd>←</kbd> / <kbd>→</kbd> / <kbd>Space</kbd></td><td>Previous / Next Item / Play or Pause Video</td></tr>
+          <tr><td><kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>S</kbd></td><td>Start Full-Screen Stereo Slideshow (external 3D display ready)</td></tr>
+          <tr><td><kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>L</kbd> / <kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>0</kbd></td><td>Toggle File Browser / Toggle Right Inspector</td></tr>
+          <tr><td><kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>1</kbd> – <kbd>3</kbd></td><td>Switch Inspector Tab 0 (2D→3D) / Tab 1 (Restore &amp; Colorize) / Tab 2 (Export &amp; Batch)</td></tr>
+          <tr><td><kbd>⌘</kbd> <kbd>,</kbd> / <kbd>⌘</kbd> <kbd>?</kbd></td><td>Open Settings (General / AI Models / Library) / Open 2DtoStereo Help</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="library">6. Non-Destructive Library &amp; StereoStudio Ecosystem</h2>
+    <div class="card">
+      <ul>
+        <li><strong>Centralized Library (<code>.2dslib</code>) &amp; Sidecars (<code>.tstereo</code>)</strong>: All recipes and preview caches are stored non-destructively in <code>~/Pictures/2DtoStereo Library.2dslib</code> (configurable in Settings &gt; Library) and sidecar files; original photos and videos are never modified.</li>
+        <li><strong>Apple Photos Spatial Delivery</strong>: Deliver Spatial Photos directly to your Apple Photos library for instant iCloud viewing on Apple Vision Pro.</li>
+        <li><strong>Send to Studio Handoff</strong>: From <em>File &gt; Send to Studio</em> or Tab 2, hand off assets directly to <strong>SplatStereo (3DGS)</strong>, <strong>DepthStereo (2.5D)</strong>, <strong>PanorStereo (360°)</strong>, or <strong>ViewStereo (Real-Stereo)</strong>.</li>
+        <li><strong>Automatic Startup Update Checks (v0.2.1)</strong>: Automatically checks for new releases on launch, or manually via <em>2DtoStereo &gt; Check for Updates…</em>.</li>
+      </ul>
+    </div>
+
+    <h2 id="faq">7. Troubleshooting &amp; FAQ</h2>
+    <div class="card">
+      <table>
+        <thead><tr><th>Issue / Question</th><th>Solution</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Video depth flickers between frames</strong></td><td>Select <strong>Apple Depth Pro 2 (Small or Base)</strong> and enable <em>Temporal Smoothing (EMA)</em>, <em>Lock Depth Range</em>, and <em>Auto Cut Detection</em> in Tab 0.</td></tr>
+          <tr><td><strong>Ghosting behind foreground edges or stretched borders</strong></td><td>Download <strong>LaMa</strong> in Settings (<kbd>⌘</kbd><kbd>,</kbd>) &gt; AI Models and enable <em>LaMa Clean-Plate DIBR</em> and <em>Auto-Crop Occlusion Borders</em> in Tab 0.</td></tr>
+          <tr><td><strong>"Model not installed" warning when colorizing or batching</strong></td><td>Since v0.1.2, DDColor is downloaded on demand to keep the app ultra-light. Open <kbd>⌘</kbd><kbd>,</kbd> &gt; AI Models and download <strong>DDColor-Large FP16</strong> (or Tiny) in one click.</td></tr>
+          <tr><td><strong>High memory usage after long batch sessions</strong></td><td>Keep <em>Auto-release AI models after inference</em> enabled in Settings &gt; General, or click the memory-release button in Settings &gt; AI Models.</td></tr>
+          <tr><td><strong>Restoring 19th-century stereocards or real L/R stereo pairs</strong></td><td>Use <a href="https://viewstereo.p-media.jp/">ViewStereo</a>, which is dedicated to real two-eye stereo restoration and connects directly via Send to Studio.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
 </body>
 </html>

@@ -5,99 +5,244 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>2DtoStereo マニュアル (v0.2.1)</title>
 <style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0;
+    background: #0B0D12; color: #E5E9F0;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+  }
   :root {
     --bg: #0B0D12;
     --surface: #131722;
+    --surface-2: #192030;
     --border: rgba(255,255,255,0.1);
     --text: #E5E9F0;
     --muted: #9BA3B4;
     --accent: #38BDF8;
     --accent-strong: #2E90FA;
   }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; padding: 28px 34px;
-    background: var(--bg); color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
-    line-height: 1.65; font-size: 14px;
+  .manual-wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 36px 24px 68px;
+    line-height: 1.72;
+    font-size: 14.5px;
   }
-  h1 { font-size: 26px; margin: 0 0 8px; color: #fff; }
-  h2 { font-size: 18px; margin: 28px 0 12px; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 6px; }
-  h3 { font-size: 15px; margin: 16px 0 6px; color: #fff; }
-  p, li { color: var(--text); }
+  .manual-wrap h1 { font-size: 28px; margin: 10px 0 10px; color: #fff; }
+  .manual-wrap h2 { font-size: 19px; margin: 34px 0 12px; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 6px; scroll-margin-top: 96px; }
+  .manual-wrap h3 { font-size: 15.5px; margin: 18px 0 8px; color: #fff; }
+  .manual-wrap p, .manual-wrap li { color: var(--text); }
+  .manual-wrap a { color: var(--accent); }
   .badge {
     display: inline-block; padding: 3px 10px; border-radius: 999px;
     background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.45);
     color: var(--accent); font-size: 11px; font-weight: 700; margin-right: 6px;
   }
-  .card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 12px; padding: 16px 18px; margin: 12px 0;
+  .toc-pills {
+    display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 24px;
   }
-  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-  th, td { border-bottom: 1px solid var(--border); padding: 8px 10px; text-align: left; }
-  th { color: var(--muted); font-size: 12px; }
-  kbd {
+  .toc-pill {
+    display: inline-block; padding: 6px 12px; border-radius: 999px;
+    background: rgba(56,189,248,0.10); border: 1px solid rgba(56,189,248,0.32);
+    color: #E0F2FE !important; text-decoration: none; font-size: 12.5px; font-weight: 600;
+  }
+  .toc-pill:hover { background: rgba(56,189,248,0.22); border-color: var(--accent); }
+  .manual-wrap .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px 20px; margin: 12px 0;
+  }
+  .callout {
+    background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.28);
+    border-left: 4px solid var(--accent); border-radius: 10px;
+    padding: 14px 18px; margin: 14px 0;
+  }
+  .callout.warn {
+    background: rgba(245,158,11,0.08); border-color: rgba(245,158,11,0.3);
+    border-left-color: #F59E0B;
+  }
+  .grid-2 {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin: 12px 0;
+  }
+  .mini-box {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 16px;
+  }
+  .mini-box h3 { margin-top: 0; font-size: 14.5px; color: var(--accent); }
+  .manual-wrap table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13.5px; }
+  .manual-wrap th, .manual-wrap td { border-bottom: 1px solid var(--border); padding: 9px 10px; text-align: left; vertical-align: top; }
+  .manual-wrap th { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .manual-wrap kbd {
     display: inline-block; padding: 2px 6px; border-radius: 5px;
     background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
     font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px;
   }
-  code {
+  .manual-wrap code {
     background: rgba(56,189,248,0.12); color: #BAE6FD;
     padding: 1px 5px; border-radius: 4px; font-size: 12.5px;
   }
+  .manual-wrap { padding: 24px 30px 44px; }
 </style>
 </head>
 <body>
-  <div>
-    <span class="badge">v0.2.1</span>
-    <span class="badge">StereoStudio Labs</span>
-    <span class="badge">Apple Silicon Native</span>
-  </div>
-  <h1>2DtoStereo ユーザーガイド</h1>
-  <p style="color:var(--muted);">
-    <strong>2DtoStereo</strong> は、通常の 2D 写真および 2D 動画を 100% オンデバイス AI 深度推定（全9種 Core ML モデル）＋ LaMa AI クリーンプレート補完 Metal DIBR により、Apple Vision Pro 空間写真／空間ビデオ（MV-HEVC）・Side-by-Side・アナグリフ等へ一括変換する macOS ネイティブスタジオです。
-  </p>
+  <main class="manual-wrap">
+    <div>
+      <span class="badge">v0.2.1</span>
+      <span class="badge">2026.12 · Shared Model Hub</span>
+      <span class="badge">StereoStudio Labs</span>
+      <span class="badge">Apple Silicon Native</span>
+    </div>
+    <h1>2DtoStereo ユーザーガイド・完全マニュアル</h1>
+    <p style="color:var(--muted);">
+      <strong>2DtoStereo</strong> は、通常の 2D 写真および 2D 動画を 100% オンデバイス AI 深度推定（全 9 種 Core ML モデル）＋ LaMa AI クリーンプレート補完 Metal DIBR により、Apple Vision Pro 空間写真（HEIC）／空間ビデオ（MV-HEVC）・Side-by-Side・アナグリフ・偏光 3D へ高品質変換する macOS ネイティブスタジオです。
+    </p>
 
-  <h2>1. クイックスタート</h2>
-  <div class="card">
-    <ol>
-      <li><strong>ファイルまたはフォルダを開く</strong>：ウィンドウへ 2D 写真（JPG/PNG/HEIC/TIFF/WebP/AVIF/JXL）や 2D 動画（MP4/MOV/M4V）をドラッグ＆ドロップするか、<kbd>⇧</kbd><kbd>⌘</kbd><kbd>O</kbd> で作業フォルダを開きます。</li>
-      <li><strong>AI 深度モデルの準備</strong>：<kbd>⌘</kbd><kbd>,</kbd>（設定 → AIモデル）から好みの深度エンジンをダウンロードします。既に ViewStereo / DepthStereo / PanorStereo / SplatStereo に導入済みのモデルは自動共有されます。</li>
-      <li><strong>リアルタイム調整</strong>：右インスペクターの <code>Tab 0 (2D→3D)</code> で <em>Stereo Base (%)</em>・<em>Depth Offset</em>・<em>Depth Gamma</em> を調整します。動画の場合は Depth Pro 2 Stateful 推論・時間平滑化・自動カット検出が利用できます。</li>
-      <li><strong>書き出し・一括変換</strong>：<kbd>⌘</kbd><kbd>E</kbd> で単体書き出し、<kbd>⇧</kbd><kbd>⌘</kbd><kbd>B</kbd> でフォルダ／選択中の <strong>写真＆動画を一括バッチ変換</strong> します。</li>
-    </ol>
-  </div>
+    <div class="callout warn">
+      <strong>開発ステータスと役割分担：</strong> 2DtoStereo は現在開発初期段階にあり、継続的に機能改善を行っています。本アプリは<strong>単眼の 2D 写真・2D 動画の 3D 変換専用</strong>です。19 世紀ステレオカード・View-Master・Stereo Realist・現代の 2 眼ステレオ写真の修復には中核母艦アプリ <a href="https://viewstereo.p-media.jp/">ViewStereo</a> をご利用ください。
+    </div>
 
-  <h2>2. 3タブ・インスペクター構成</h2>
-  <div class="card">
-    <ul>
-      <li><strong>Tab 0（⌥⌘1）：2D→3D 変換＆ステレオウィンドウ</strong> — AI 深度エンジン選択、Stereo Base、Depth Offset、Depth Gamma、LaMa クリーンプレート補完、自動クロップ、視差予算メーター、動画用 SBS 片眼抽出・時間平滑化・HDR 保持・カット検出。</li>
-      <li><strong>Tab 1（⌥⌘2）：復元・彩色</strong> — 1860s アルビューメン・1890s ウォームシルバー等のプリントトーン、自動レベル補正、CLAHE 局所コントラスト、ネガポジ反転（<kbd>I</kbd>）、NAFNet-GoPro AI 光学デブラー（葉・質感保護）、およびオンデマンド共有モデル（<code>~/Library/Application Support/StereoStudio/Models/</code> の DDColor-Large FP16 / DDColor Tiny）による DDColor AI 彩色（暗部クロマガード付き Natural Full Color (AI) / 透明水彩ウォッシュ・Warmth 専用の 1890s Hand-Tinted (Watercolor)）。</li>
-      <li><strong>Tab 2（⌥⌘3）：書き出し＆写真/動画一括バッチ</strong> — 静止画 10 形式（Spatial Photo HEIC / SBS / LR·RL / Dubois / Color・Gray Anaglyph / Polarized / Separate L·R / MPO / 2D）、動画 9 形式（Spatial Video MV-HEVC / SBS / Anaglyph 等）、16-bit 深度＆RGB+D 書き出し、写真＆動画一括バッチ処理、Apple「写真」空間配信、Send to Studio。</li>
-    </ul>
-  </div>
+    <nav class="toc-pills" aria-label="目次">
+      <a class="toc-pill" href="#quickstart">1. クイックスタート</a>
+      <a class="toc-pill" href="#models">2. AI モデル 9+3 種の選び方</a>
+      <a class="toc-pill" href="#inspector">3. 3タブ・インスペクター</a>
+      <a class="toc-pill" href="#video">4. 動画 2D→3D ＆ AI 彩色</a>
+      <a class="toc-pill" href="#shortcuts">5. ショートカット一覧</a>
+      <a class="toc-pill" href="#library">6. 非破壊ライブラリ＆連携</a>
+      <a class="toc-pill" href="#faq">7. トラブルシューティング</a>
+    </nav>
 
-  <h2>3. キーボードショートカット</h2>
-  <div class="card">
-    <table>
-      <thead><tr><th>ショートカット</th><th>機能</th></tr></thead>
-      <tbody>
-        <tr><td><kbd>⌘</kbd> <kbd>O</kbd> / <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>O</kbd></td><td>写真・動画を開く / 作業フォルダを開く</td></tr>
-        <tr><td><kbd>⌘</kbd> <kbd>E</kbd> / <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>B</kbd></td><td>書き出し / 選択項目・フォルダを一括バッチ変換（写真＋動画）</td></tr>
-        <tr><td><kbd>⌘</kbd> <kbd>1</kbd> 〜 <kbd>⌘</kbd> <kbd>8</kbd></td><td>表示切替（SBS / LR·RL / Dubois / Color / Gray / Polarized / 2D / 深度マップ）</td></tr>
-        <tr><td><kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>1</kbd> 〜 <kbd>3</kbd></td><td>インスペクター Tab 0 〜 Tab 2 へ切替</td></tr>
-        <tr><td><kbd>X</kbd> / <kbd>I</kbd></td><td>左右スワップ / ネガ・ポジ反転</td></tr>
-        <tr><td><kbd>←</kbd> / <kbd>→</kbd> / <kbd>Space</kbd></td><td>前後のアイテム / 動画再生・一時停止</td></tr>
-        <tr><td><kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>S</kbd></td><td>フルスクリーン・ステレオスライドショー開始</td></tr>
-        <tr><td><kbd>⌘</kbd> <kbd>S</kbd></td><td>非破壊サイドカー（<code>.tstereo</code>）＆設定保存</td></tr>
-      </tbody>
-    </table>
-  </div>
+    <h2 id="quickstart">1. クイックスタート（5 分ガイド）</h2>
+    <div class="card">
+      <p>アプリ本体は DDColor モデルのオンデマンド化により <strong>約 79 MB</strong> の超軽量構成で、Apple 公証済み DMG からドラッグ＆ドロップで導入できます（macOS 14.0 以降・Apple Silicon 推奨）。</p>
+      <ol>
+        <li><strong>写真・動画、またはフォルダを開く</strong>：ウィンドウへ 2D 写真（JPG / PNG / HEIC / TIFF / WebP / AVIF / JXL）や 2D 動画（MP4 / MOV / M4V）をドラッグ＆ドロップするか、<kbd>⌘</kbd><kbd>O</kbd>（単体）／<kbd>⇧</kbd><kbd>⌘</kbd><kbd>O</kbd>（作業フォルダ）で開きます。</li>
+        <li><strong>AI モデルを準備する</strong>：<kbd>⌘</kbd><kbd>,</kbd>（<strong>設定 ＞ AI モデル</strong>）から好みの深度エンジン（迷ったら <strong>Apple Depth Pro 2 Small または Base</strong>）と補助モデル（<strong>LaMa</strong> / <strong>DDColor-Large FP16</strong>）を 1 クリックでダウンロードします。他の StereoStudio アプリで導入済みのモデルは自動共有されます。</li>
+        <li><strong>立体感と復元・彩色を調整する</strong>：右インスペクターの <code>Tab 0 (2D→3D)</code> で <em>Stereo Base (%)</em>・<em>Depth Offset</em>・<em>Depth Gamma</em> を調整し、必要に応じて <code>Tab 1 (復元・彩色)</code> で退色復元・ネガ反転・NAFNet デブラー・AI 彩色を適用します。</li>
+        <li><strong>書き出し・一括変換する</strong>：<kbd>⌘</kbd><kbd>E</kbd> で単体書き出し、<kbd>⇧</kbd><kbd>⌘</kbd><kbd>B</kbd> でフォルダ内または選択中の <strong>写真＆動画を単一キューで一括バッチ変換</strong> します。</li>
+      </ol>
+    </div>
 
-  <h2>4. 非破壊ライブラリ＆エコシステム連携</h2>
-  <div class="card">
-    <p>すべての調整パラメータとプレビューキャッシュは集中ライブラリ（<code>~/Pictures/2DtoStereo Library.2dslib</code>）またはサイドカー（<code>.tstereo</code>）に非破壊保存され、元の写真・動画ファイルは一切変更されません。また、ツールバーから Apple「写真」アプリへの空間配信や、<strong>SplatStereo / DepthStereo / PanorStereo / ViewStereo</strong> への直接ハンドオフ（Send to Studio）に対応しています。</p>
-  </div>
+    <h2 id="models">2. AI 深度モデル 9 種 ＆ 補助モデル 3 種の選び方と共有管理</h2>
+    <div class="card">
+      <p>v0.2.0 以降、すべてのダウンロード済みモデルは全 5 アプリ共通の保存先 <code>~/Library/Application Support/StereoStudio/Models/</code> に一元保存されます。ViewStereo / DepthStereo / PanorStereo / SplatStereo と重複ダウンロードなしで完全共有され、設定画面の「AI モデル」タブから 1 クリックで導入・削除・一括メモリ解放が可能です。</p>
+
+      <h3>2.1 Core ML 深度エンジン 9 種の使い分け</h3>
+      <table>
+        <thead><tr><th>モデル名</th><th>おすすめ用途</th><th>特徴・サイズ目安</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Apple Depth Pro 2 (Small / Base / Large)</strong></td><td>動画 2D→3D（最推奨）・万能静止画</td><td>Core ML <code>MLState</code> による時間的一貫性（Stateful 推論）と実寸深度を両立。動画のチラつきが極めて少ない（Small 約51MB / Base 約188MB / Large 約891MB）。</td></tr>
+          <tr><td><strong>Apple Depth Pro (1)</strong></td><td>高精細ポートレート・静止画</td><td>最大 1536×1536 相当の細密輪郭。人物の髪や木の枝などの境界描写に優れます。</td></tr>
+          <tr><td><strong>MoGe-2 (ViT-B / ViT-L)</strong></td><td>建築・室内・街並み・遠近感重視</td><td>Microsoft Research 製の幾何学・法線重視モデル（MIT）。平面の歪みが少なく自然な奥行き構造を再現。</td></tr>
+          <tr><td><strong>Depth Anything 3 (DA3Mono-Large)</strong></td><td>汎用静止画・複雑シーン・風景</td><td>広角風景や複雑な背景分離に強く、安定したコントラストの深度マップを生成します。</td></tr>
+          <tr><td><strong>Depth Anything V2 (Small / Large)</strong></td><td>超高速プレビュー・大量バッチ下見</td><td>非常に軽量・高速に推論でき、多数の写真を手早くテスト確認したいときに最適です。</td></tr>
+        </tbody>
+      </table>
+
+      <h3>2.2 補助 AI モデル 3 種（オンデマンド共有）</h3>
+      <ul>
+        <li><strong>LaMa (Large Mask Inpainting)</strong>：前景を左右に視差移動した際に背後に生じる空白（オクルージョン）を背景テクスチャで自然補完するクリーンプレート生成モデル。</li>
+        <li><strong>DDColor-Large FP16</strong>：実機検証済みの高精度 AI カラー化モデル（FP16 化により容量半減・約 1.35〜1.46 倍高速・知覚無劣化）。GitHub Releases（<code>haeckel/StereoStudio-Models</code>）から 1 クリック導入。</li>
+        <li><strong>DDColor Tiny</strong>：軽量・高速な AI カラー化モデル。長尺動画の高速彩色や省メモリ運用に適しています。</li>
+      </ul>
+    </div>
+
+    <h2 id="inspector">3. 3 タブ・インスペクター完全リファレンス</h2>
+    <p>2DtoStereo は 2D→3D 変換に特化したクリーンな 3 タブ構成（<kbd>⌥</kbd><kbd>⌘</kbd><kbd>1</kbd>〜<kbd>3</kbd>）を採用しています。単眼側で復元・彩色を処理してから立体合成を行う<strong>単眼ファースト 3 段キャッシュパイプライン</strong>により、視差スライダー操作も軽快に追従します。</p>
+
+    <div class="grid-2">
+      <div class="mini-box">
+        <h3>Tab 0（⌥⌘1）：2D→3D 変換＆ステレオウィンドウ</h3>
+        <ul>
+          <li><strong>AI 深度エンジン切替</strong>：9 種の Core ML 深度モデルを切替。未導入時は「モデル設定…」導線を表示。</li>
+          <li><strong>Stereo Base (%) / Depth Offset / Depth Gamma</strong>：立体感の強さ、飛び出し基準面（ゼロ視差面）、奥行きカーブをリアルタイム調整。</li>
+          <li><strong>Stereo Depth Budget メーター</strong>：最前景・最遠景の視差パーセントと窓違反リスクを可視化し、目に優しい快適域へ誘導。</li>
+          <li><strong>LaMa Clean-Plate DIBR ＆ 自動クロップ</strong>：前方 Z バッファ Metal ワープ＋LaMa 背景補完＋<code>Auto-Crop Occlusion Borders</code> により、ゴーストや画面端の引き伸ばしを抑制。</li>
+        </ul>
+      </div>
+
+      <div class="mini-box">
+        <h3>Tab 1（⌥⌘2）：復元・彩色</h3>
+        <ul>
+          <li><strong>古写真トーン復元・階調補正</strong>：1860s アルビューメン・1890s ウォームシルバー等のプリントトーン、自動レベル補正、CLAHE 局所コントラスト。</li>
+          <li><strong>ネガポジ反転（<kbd>I</kbd>）</strong>：スキャンしたフィルムネガ・ガラス乾板をワンタッチでポジ反転し、そのまま復元・彩色・3D 化。</li>
+          <li><strong>NAFNet-GoPro AI 光学デブラー</strong>：ピンボケやレンズ軟調をオンデバイス復元。葉・粒子保護スライダーで立体視の視野闘争を防止。</li>
+          <li><strong>2 モード AI 彩色（DDColor）</strong>：
+            <br>・<strong>Natural Full Color (AI)</strong>：暗部クロマガード（低輝度マゼンタ／青紫暴走抑制）付き自然カラー化。
+            <br>・<strong>1890s Hand-Tinted (Watercolor)</strong>：透明水彩ウォッシュ・暗部/明部透明抜け・鶏卵紙温かみ連動（<em>Warmth</em> は 1890s 専用）。</li>
+          <li><strong>復元前立体比較</strong>：復元・彩色を適用する前の立体画像とリアルタイムに比較確認できます。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Tab 2（⌥⌘3）：書き出し ＆ 写真・動画一括バッチ</h3>
+      <ul>
+        <li><strong>静止画 10 形式</strong>：Apple Vision Pro <code>Spatial Photo (MV-HEVC HEIC)</code>、<code>Full / Half SBS</code>、<code>LR / RL</code>、<code>Dubois / Color / Gray Anaglyph</code>、<code>Polarized (偏光)</code>、<code>Separate L/R</code>、<code>MPO</code>、<code>2D</code>。</li>
+        <li><strong>動画 9 形式</strong>：Apple Vision Pro <code>Spatial Video (MV-HEVC .mov)</code>、<code>Full SBS / Half SBS (.mp4)</code>、<code>LR / RL</code>、<code>各種アナグリフ</code>、<code>Separate L/R</code>、<code>2D</code>。</li>
+        <li><strong>16-bit 深度 ＆ RGB+D 書き出し</strong>：<code>16-bit Depth</code>（グレースケール PNG）および <code>16-bit RGB+D</code>（左カラー＋右深度の連結 PNG）を出力し、DepthStereo / PanorStereo / Blender 等へ展開可能。</li>
+        <li><strong>写真＆動画 統合一括バッチ（<kbd>⇧</kbd><kbd>⌘</kbd><kbd>B</kbd>）</strong>：2D 写真と 2D 動画が混在するフォルダや選択項目を単一キューで順次処理。「動画も一括バッチキューに含める」「サブフォルダを含める（再帰）」切替、アイテム別レシピ適用、進捗・キャンセル制御、<code>2DtoStereo_Output</code> フォルダ自動除外に対応。</li>
+      </ul>
+    </div>
+
+    <h2 id="video">4. 動画 2D→3D パイプライン ＆ 動画 AI 彩色・SBS サルベージ</h2>
+    <div class="card">
+      <h3>4.1 Stateful 動画深度推論（チラつき抑止）</h3>
+      <ul>
+        <li><strong>Apple Depth Pro 2 MLState（macOS 15+）</strong>：前フレームの隠れ状態を次フレームへ引き継ぐ Stateful 推論により、フレーム間の奥行き脈動（フリッカー）を構造的に抑止します。</li>
+        <li><strong>時間的平滑化 (EMA) / 深度レンジ固定 (Lock Depth Range) / 自動カット検出 (Auto Cut Detection)</strong>：シーン切り替わりや暗転を自動検知して状態をリセットしつつ、同一カット内の奥行きレンジを安定化します。</li>
+        <li><strong>HDR 保持（Preserve HDR 10-bit HLG）</strong>：iPhone 等で撮影した 10-bit HLG HDR 動画の広ダイナミックレンジを維持したまま MV-HEVC 空間ビデオへ変換できます。</li>
+      </ul>
+
+      <h3>4.2 動画 AI 彩色（動き適応型時間クロマ EMA）・ネガ反転・NAFNet</h3>
+      <p>白黒映画や古いホームビデオに対して、<strong>DDColor AI 彩色</strong>・<strong>ネガポジ反転</strong>・<strong>NAFNet 光学デブラー</strong>をそのまま適用して 3D 化できます。動画 AI 彩色では <strong>Motion-Adaptive Temporal Chroma EMA（動き適応型時間クロマ平滑化）</strong> が動作し、静止背景の色チラつきを抑えつつ、動く被写体では追従を速めて色残像（ゴースト）を防ぎます。負荷の高い組み合わせには動画復元ガードレールが案内を表示します。</p>
+
+      <h3>4.3 既存 SBS 3D 動画の片眼サルベージ</h3>
+      <p>既存の Side-by-Side 3D 動画（アスペクト比が横長の動画）を開くと自動検出バナーが表示され、<strong>「SBS → 左眼を抽出」</strong>または<strong>「SBS → 右眼を抽出」</strong>を選べます。視差が強すぎる・上下ズレがある既存 3D 動画から健全な片眼だけを取り出し、AI 深度推定によって目に優しい快適な立体動画（MV-HEVC 等）へリマスターできます。</p>
+    </div>
+
+    <h2 id="shortcuts">5. 8 種プレビュー ＆ キーボードショートカット一覧</h2>
+    <div class="card">
+      <table>
+        <thead><tr><th>ショートカット</th><th>機能</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>⌘</kbd> <kbd>N</kbd></td><td>新規セッション（初期状態へリセット）</td></tr>
+          <tr><td><kbd>⌘</kbd> <kbd>O</kbd> / <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>O</kbd></td><td>2D 写真・動画を開く / 作業フォルダを開く</td></tr>
+          <tr><td><kbd>⌘</kbd> <kbd>S</kbd></td><td>非破壊サイドカー（<code>.tstereo</code>）＆フォルダ設定を保存</td></tr>
+          <tr><td><kbd>⌘</kbd> <kbd>E</kbd> / <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>B</kbd></td><td>現在のアイテムを書き出し / 写真＆動画を一括バッチ変換</td></tr>
+          <tr><td><kbd>⌘</kbd> <kbd>Z</kbd> / <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>Z</kbd></td><td>取り消す (Undo) / やり直す (Redo)</td></tr>
+          <tr><td><kbd>⌘</kbd> <kbd>1</kbd> 〜 <kbd>⌘</kbd> <kbd>8</kbd></td><td>表示切替（SBS / LR·RL / Dubois / Color / Gray / Polarized / 2D / 深度マップ）</td></tr>
+          <tr><td><kbd>X</kbd> / <kbd>I</kbd></td><td>左右スワップ / ネガ・ポジ反転</td></tr>
+          <tr><td><kbd>←</kbd> / <kbd>→</kbd> / <kbd>Space</kbd></td><td>前後のアイテムへ移動 / 動画再生・一時停止</td></tr>
+          <tr><td><kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>S</kbd></td><td>フルスクリーン・ステレオスライドショー開始（外部 3D モニター対応）</td></tr>
+          <tr><td><kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>L</kbd> / <kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>0</kbd></td><td>ファイルブラウザ開閉 / 右インスペクター開閉</td></tr>
+          <tr><td><kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>1</kbd> 〜 <kbd>3</kbd></td><td>インスペクター Tab 0 (2D→3D) / Tab 1 (復元・彩色) / Tab 2 (書き出し・一括) へ切替</td></tr>
+          <tr><td><kbd>⌘</kbd> <kbd>,</kbd> / <kbd>⌘</kbd> <kbd>?</kbd></td><td>設定（一般・AI モデル・ライブラリ） / 2DtoStereo ヘルプを開く</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="library">6. 非破壊ライブラリ ＆ StereoStudio エコシステム連携</h2>
+    <div class="card">
+      <ul>
+        <li><strong>集中ライブラリ（<code>.2dslib</code>）＆ サイドカー（<code>.tstereo</code>）</strong>：すべての変換レシピ・プレビューキャッシュは <code>~/Pictures/2DtoStereo Library.2dslib</code>（設定 ＞ ライブラリで変更・管理可能）およびサイドカーに非破壊保存され、元の写真・動画ファイルには一切手を加えません。</li>
+        <li><strong>Apple「写真」空間配信</strong>：ツールバーの配信メニューから macOS の「写真」ライブラリへ直接保存でき、iCloud 経由で Apple Vision Pro にてすぐ空間鑑賞できます。</li>
+        <li><strong>Send to Studio（スタジオ間連携）</strong>：「ファイル ＞ Send to Studio」または Tab 2 から、処理済み画像を <strong>SplatStereo（3DGS）</strong>・<strong>DepthStereo（2.5D モーション）</strong>・<strong>PanorStereo（360°）</strong>・<strong>ViewStereo（ステレオ修復）</strong> へ直接送信できます。</li>
+        <li><strong>自動アップデート通知（v0.2.1）</strong>：起動時および「2DtoStereo ＞ アップデートを確認…」から最新版の公開を自動確認できます。</li>
+      </ul>
+    </div>
+
+    <h2 id="faq">7. 症状別トラブルシューティング ＆ FAQ</h2>
+    <div class="card">
+      <table>
+        <thead><tr><th>症状・疑問</th><th>解決策</th></tr></thead>
+        <tbody>
+          <tr><td><strong>動画の奥行きがフレームごとにチラつく</strong></td><td>深度モデルに <strong>Apple Depth Pro 2 (Small または Base)</strong> を選び、Tab 0 の <em>時間的平滑化 (EMA)</em>・<em>Lock Depth Range</em>・<em>Auto Cut Detection</em> を ON にしてください。</td></tr>
+          <tr><td><strong>前景の背後にゴーストが出る・画面端が引き伸ばされる</strong></td><td>設定（<kbd>⌘</kbd><kbd>,</kbd>）＞「AI モデル」で <strong>LaMa</strong> を導入し、Tab 0 の <em>LaMa Clean-Plate DIBR</em> と <em>Auto-Crop Occlusion Borders</em> を ON にしてください。</td></tr>
+          <tr><td><strong>AI 彩色やバッチ処理で「モデル未導入」と表示される</strong></td><td>v0.1.2 以降、アプリ軽量化のため DDColor はオンデマンド導入になりました。<kbd>⌘</kbd><kbd>,</kbd> ＞「AI モデル」タブから <strong>DDColor-Large FP16</strong>（または Tiny）を 1 クリックでダウンロードしてください。</td></tr>
+          <tr><td><strong>長時間バッチ後にメモリ使用量が気になる</strong></td><td>設定 ＞「一般」の <strong>推論完了後に AI モデルをメモリから自動解放</strong> を ON にしておくか、「AI モデル」タブの一括メモリ解放ボタンを押してください。</td></tr>
+          <tr><td><strong>19 世紀ステレオカードや左右 2 眼ペアを修復したい</strong></td><td>実写 2 眼ステレオ専用アプリ <a href="https://viewstereo.p-media.jp/">ViewStereo</a> をご利用ください（Send to Studio で相互連携できます）。</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
 </body>
 </html>

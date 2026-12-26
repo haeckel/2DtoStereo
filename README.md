@@ -12,6 +12,13 @@ Built as the dedicated 2D-to-3D conversion studio in the **StereoStudio Labs** f
 
 ## 🚀 Key Features
 
+### 🔧 v0.2.1: Startup Auto-Update Check Fix
+- **起動時自動アップデート確認の修正**: アプリ起動時に `StudioUpdateManager.shared.checkForUpdates()` が自動実行されるよう修正し、新バージョン公開時に自動で更新通知が表示されるようにしました。
+
+### ✨ v0.2.0 New: 2026.12 Shared Model Hub Milestone (`StereoStudioCore v1.0.0`)
+- **全 5 アプリ共通 AI モデルハブ統合**: 共通保存先 `~/Library/Application Support/StereoStudio/Models/`（深度 9 種＋補助 3 種）および `StereoStudioCore v1.0.0` マイルストーン基盤へ完全統合。
+- **超軽量 2D→3D スタジオの集大成**: 超軽量化（970 MB → 79 MB）・DDColor-Large FP16 オンデマンド共有・AI 彩色 2 モード刷新・補助モデル管理 UI・インスペクタ導入導線を正式マイナーマイルストーンとして集大成し、About 画面に共通エディション名（`2026.12 · Shared Model Hub`）を表示。
+
 ### ✨ v0.1.2 New: Ultra-Light Bundle (970 MB → 79 MB), Shared AI Model Manager & Revamped 2-Mode AI Colorization
 - **📦 アプリ容量の大幅削減（970 MB → 79 MB）**: 同梱していた `DDColor-Large` を実機検証済み FP16 版（サイズ半減・約 1.35〜1.46 倍高速・知覚無劣化）として GitHub Releases（`haeckel/StereoStudio-Models`）からのオンデマンド導入へ移行し、リソース重複も整理。
 - **🧠 全 5 アプリ共通 AI モデル管理**: `~/Library/Application Support/StereoStudio/Models/` を既定保存先とし、深度 9 種＋補助 3 種（`DDColor-Large FP16` / `DDColor Tiny` / `LaMa`）をアプリ間で重複なく共有。1 クリック取得／削除・一括メモリ解放・補助モデル管理 UI・インスペクタ導入導線を追加。
