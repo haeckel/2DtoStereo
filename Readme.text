@@ -1,4 +1,21 @@
 ================================================================================
+2DtoStereo v0.2.2 リリースノート / Release Notes (2026.12.26)
+Edition: 2026.12 · Shared Model Hub（共通モデル基盤エディション）
+================================================================================
+
+[ja]
+2DtoStereo v0.2.2 — 日英アプリ内ヘルプ言語切替 ＆ ヘルプ／ドキュメント拡充
+- `StereoStudioCore` の `StudioDocumentationSupport` により、アプリ内ヘルプウィンドウに
+  日英言語ピッカーおよび言語連動オンラインマニュアルボタンを追加し、ヘルプメニュー導線を整備しました。
+- アプリ内ヘルプ（日英）および `README.md`・オンラインマニュアルを最新機能および v0.2.x 仕様へ拡充・同期しました。
+
+[en]
+2DtoStereo v0.2.2 — Bilingual In-App Help Switcher & Expanded Documentation
+- Added an in-app Japanese/English language picker and language-aware online manual button
+  via `StereoStudioCore` (`StudioDocumentationSupport`), and streamlined Help menu entries.
+- Expanded and synced built-in help (ja/en), `README.md`, and online documentation to match v0.2.x features.
+
+================================================================================
 2DtoStereo v0.2.1 リリースノート / Release Notes (2026.12.25)
 Edition: 2026.12 · Shared Model Hub（共通モデル基盤エディション）
 ================================================================================

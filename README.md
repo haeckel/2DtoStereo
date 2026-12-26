@@ -1,6 +1,6 @@
 # 2DtoStereo 🌌👓
 
-[![Version](https://img.shields.io/badge/version-0.2.1-38BDF8.svg)](https://2dtostereo.p-media.jp/)
+[![Version](https://img.shields.io/badge/version-0.2.2-38BDF8.svg)](https://2dtostereo.p-media.jp/)
 [![Platform](https://img.shields.io/badge/platform-macOS%2014.0+-lightgrey.svg)](https://apple.co/macos)
 [![Technology](https://img.shields.io/badge/tech-2D%E2%86%923D%20%7C%20LaMa%20DIBR%20%7C%20Depth%20Pro%202%20Stateful%20%7C%20MV--HEVC-2E90FA.svg)](https://2dtostereo.p-media.jp/)
 
@@ -11,6 +11,10 @@ Built as the dedicated 2D-to-3D conversion studio in the **StereoStudio Labs** f
 ---
 
 ## 🚀 Key Features
+
+### 📖 v0.2.2 New: Bilingual In-App Help Switcher & Expanded Documentation (`StudioDocumentationSupport`)
+- **アプリ内ヘルプの日英言語ピッカー ＆ 言語連動オンラインマニュアル**: `StereoStudioCore` の `StudioDocumentationSupport` により、ヘルプウィンドウ内の日英切替ピッカー・オンラインマニュアルボタン・ヘルプメニュー導線を統一。
+- **日英ヘルプ・ドキュメント拡充**: アプリ内ヘルプ（日英）およびオンラインマニュアルを v0.2.x 最新仕様に合わせて拡充・同期。
 
 ### 🔧 v0.2.1: Startup Auto-Update Check Fix
 - **起動時自動アップデート確認の修正**: アプリ起動時に `StudioUpdateManager.shared.checkForUpdates()` が自動実行されるよう修正し、新バージョン公開時に自動で更新通知が表示されるようにしました。
