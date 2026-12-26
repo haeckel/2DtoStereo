@@ -14,6 +14,7 @@
 "Restore Tab" = "Restore Tab";
 "Export Tab" = "Export Tab";
 "2DtoStereo Help" = "2DtoStereo Help";
+"Online Manual..." = "Online Manual...";
 "Appearance & Accessibility" = "Appearance & Accessibility";
 "Large Text Mode (1.2x UI Scale)" = "Large Text Mode (1.2x UI Scale)";
 "Auto Correction" = "Auto Correction";
@@ -739,6 +740,7 @@
 "2DtoStereo" = "2DtoStereo";
 "About 2DtoStereo" = "About 2DtoStereo";
 "2DtoStereo Help" = "2DtoStereo Help";
+"Online Manual..." = "Online Manual...";
 "2D → 3D Studio" = "2D → 3D Studio";
 "Depth Map" = "Depth Map";
 "Photo & Video Batch" = "Photo & Video Batch";

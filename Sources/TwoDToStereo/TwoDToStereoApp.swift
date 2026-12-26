@@ -30,7 +30,7 @@ struct TwoDToStereoApp: App {
     }
 
     private var isJapanese: Bool {
-        Locale.preferredLanguages.first?.hasPrefix("ja") ?? true
+        StudioDocumentationSupport.prefersJapanese()
     }
 
     var body: some Scene {
@@ -205,6 +205,18 @@ struct TwoDToStereoApp: App {
                     openWindow(id: "help")
                 }
                 .keyboardShortcut("?", modifiers: .command)
+
+                Button(String(localized: "Online Manual...")) {
+                    if let url = StudioDocumentationSupport.onlineManualURL(forAppName: "2DtoStereo", isJapanese: isJapanese) {
+                        NSWorkspace.shared.open(url)
+                    }
+                }
+
+                Divider()
+
+                Button(String(localized: "Check for Updates...")) {
+                    StudioUpdateManager.shared.checkForUpdates(isUserInitiated: true)
+                }
             }
         }
 
@@ -218,8 +230,12 @@ struct TwoDToStereoApp: App {
         .windowResizability(.contentSize)
 
         Window(String(localized: "2DtoStereo Help"), id: "help") {
-            HelpView(isJapanese: isJapanese, fallbackAppName: "2DtoStereo")
-                .frame(minWidth: 780, minHeight: 620)
+            HelpView(
+                isJapanese: isJapanese,
+                fallbackAppName: "2DtoStereo",
+                preferredBundle: .safeTwoDToStereoModule
+            )
+            .frame(minWidth: 780, minHeight: 620)
         }
     }
 }

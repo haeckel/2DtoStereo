@@ -15,6 +15,7 @@
 "Restore Tab" = "復元タブ";
 "Export Tab" = "書き出しタブ";
 "2DtoStereo Help" = "2DtoStereo ヘルプ";
+"Online Manual..." = "オンラインマニュアル...";
 "Appearance & Accessibility" = "外観とアクセシビリティ";
 "Large Text Mode (1.2x UI Scale)" = "大きい文字モード（UI 1.2倍）";
 "Auto Correction" = "自動補正";
@@ -747,6 +748,7 @@
 "2DtoStereo" = "2DtoStereo";
 "About 2DtoStereo" = "2DtoStereo について";
 "2DtoStereo Help" = "2DtoStereo ヘルプ";
+"Online Manual..." = "オンラインマニュアル...";
 "2D → 3D Studio" = "2D → 3D スタジオ";
 "Depth Map" = "深度マップ";
 "Photo & Video Batch" = "写真・動画一括バッチ";
