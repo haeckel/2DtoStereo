@@ -124,7 +124,9 @@ public final class TwoDToStereoDepthSynthesizer: @unchecked Sendable {
         depthContrast: Double = 0.0,
         focusRatio: Double = 0.75,
         useLaMaCleanPlate: Bool = true,
-        autoCropBorders: Bool = true
+        autoCropBorders: Bool = true,
+        highResCleanPlate: Bool = false,
+        softEdgeUnmixing: Bool = true
     ) -> (leftRGB: [UInt8], rightRGB: [UInt8]) {
         core.synthesizeStereoPair(
             baseRGB: baseRGB,
@@ -138,7 +140,9 @@ public final class TwoDToStereoDepthSynthesizer: @unchecked Sendable {
             depthContrast: depthContrast,
             focusRatio: focusRatio,
             useLaMaCleanPlate: useLaMaCleanPlate,
-            autoCropBorders: autoCropBorders
+            autoCropBorders: autoCropBorders,
+            highResCleanPlate: highResCleanPlate,
+            softEdgeUnmixing: softEdgeUnmixing
         )
     }
 

@@ -126,7 +126,7 @@ public enum TwoDToStereoBatchProcessor {
             stage2MonoRGB = stage0RGB
         }
 
-        // Stage 3: 復元・彩色済み単眼 RGB ＋ Stage 1 深度から DIBR ＆ LaMa クリーンプレート合成
+        // Stage 3: 復元・彩色済み単眼 RGB ＋ Stage 1 深度から DIBR ＆ 高解像度 ROI タイル LaMa クリーンプレート合成
         var (synthL, synthR) = TwoDToStereoDepthSynthesizer.shared.synthesizeStereoPair(
             baseRGB: stage2MonoRGB,
             width: w,
@@ -138,7 +138,8 @@ public enum TwoDToStereoBatchProcessor {
             depthGamma: recipe.depthGamma,
             focusRatio: setup.focusRatio,
             useLaMaCleanPlate: recipe.useLaMaCleanPlate,
-            autoCropBorders: recipe.autoCropBorders
+            autoCropBorders: recipe.autoCropBorders,
+            highResCleanPlate: recipe.useLaMaCleanPlate
         )
 
         // 手動ウィンドウシフト（Depth Offset）が設定されている場合は水平クロップ適用

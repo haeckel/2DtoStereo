@@ -744,7 +744,7 @@ final class TwoDToStereoViewModel: ObservableObject {
                 } else {
                     stage2MonoRGB = stage0RGB
                 }
-                // Stage 3: 復元・彩色済み単眼 RGB ＋ Stage 1 深度から DIBR ＆ LaMa クリーンプレート合成
+                // Stage 3: 復元・彩色済み単眼 RGB ＋ Stage 1 深度から DIBR ＆ 高解像度 ROI タイル LaMa クリーンプレート合成
                 let (sL, sR) = TwoDToStereoDepthSynthesizer.shared.synthesizeStereoPair(
                     baseRGB: stage2MonoRGB,
                     width: w,
@@ -756,7 +756,8 @@ final class TwoDToStereoViewModel: ObservableObject {
                     depthGamma: gamma,
                     focusRatio: setup.focusRatio,
                     useLaMaCleanPlate: lama,
-                    autoCropBorders: crop
+                    autoCropBorders: crop,
+                    highResCleanPlate: lama
                 )
                 if releaseAfter {
                     TwoDToStereoDepthSynthesizer.shared.releaseCachedModels()
@@ -876,7 +877,8 @@ final class TwoDToStereoViewModel: ObservableObject {
                     depthGamma: gamma,
                     focusRatio: setup.focusRatio,
                     useLaMaCleanPlate: effectiveLaMa,
-                    autoCropBorders: crop
+                    autoCropBorders: crop,
+                    highResCleanPlate: effectiveLaMa
                 )
                 return (setup, sL, sR)
             }.value
@@ -1007,7 +1009,8 @@ final class TwoDToStereoViewModel: ObservableObject {
                     depthGamma: gamma,
                     focusRatio: focus,
                     useLaMaCleanPlate: effectiveLaMa,
-                    autoCropBorders: crop
+                    autoCropBorders: crop,
+                    highResCleanPlate: effectiveLaMa
                 )
                 if releaseAfter {
                     TwoDToStereoDepthSynthesizer.shared.releaseCachedModels()
