@@ -1,4 +1,21 @@
 ================================================================================
+2DtoStereo v0.2.3 リリースノート / Release Notes (2026.12.29)
+Edition: 2026.12 · Shared Model Hub（共通モデル基盤エディション）
+================================================================================
+
+[ja]
+2DtoStereo v0.2.3 — RGB+D 書き出し 16-bit 化 ＆ 座標整合・StereoStudioCore 同期
+- RGB+D 書き出しを 16-bit（`composeRGBD16BitSideBySidePNG`）へアップグレードし、
+  カラーと深度が同解像度の際に生じていた 1px 座標ズレを解消しました。
+- 最新 `StereoStudioCore` へ同期し、日英ローカライズファイルの重複キーを解消しました。
+
+[en]
+2DtoStereo v0.2.3 — 16-bit RGB+D Export, 1px Alignment Fix & StereoStudioCore Sync
+- Upgraded RGB+D export to 16-bit (`composeRGBD16BitSideBySidePNG`) and fixed a 1px coordinate
+  shift when the depth map matches color resolution.
+- Synced with the latest `StereoStudioCore` and deduplicated EN/JA localization keys.
+
+================================================================================
 2DtoStereo v0.2.2 リリースノート / Release Notes (2026.12.26)
 Edition: 2026.12 · Shared Model Hub（共通モデル基盤エディション）
 ================================================================================

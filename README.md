@@ -1,6 +1,6 @@
 # 2DtoStereo 🌌👓
 
-[![Version](https://img.shields.io/badge/version-0.2.2-38BDF8.svg)](https://2dtostereo.p-media.jp/)
+[![Version](https://img.shields.io/badge/version-0.2.3-38BDF8.svg)](https://2dtostereo.p-media.jp/)
 [![Platform](https://img.shields.io/badge/platform-macOS%2014.0+-lightgrey.svg)](https://apple.co/macos)
 [![Technology](https://img.shields.io/badge/tech-2D%E2%86%923D%20%7C%20LaMa%20DIBR%20%7C%20Depth%20Pro%202%20Stateful%20%7C%20MV--HEVC-2E90FA.svg)](https://2dtostereo.p-media.jp/)
 
@@ -11,6 +11,10 @@ Built as the dedicated 2D-to-3D conversion studio in the **StereoStudio Labs** f
 ---
 
 ## 🚀 Key Features
+
+### 🎯 v0.2.3 New: 16-bit RGB+D Export, 1px Alignment Fix & StereoStudioCore Sync
+- **RGB+D 書き出しの 16-bit 化 ＆ 座標整合**: RGB+D 書き出しを 16-bit（`composeRGBD16BitSideBySidePNG`）へアップグレードし、カラーと深度が同解像度時の 1px 座標ズレを解消しました。
+- **最新 `StereoStudioCore` 同期 ＆ ローカライズ整理**: 最新 `StereoStudioCore` へ同期し、日英ローカライズファイルの重複キーを解消しました。
 
 ### 📖 v0.2.2 New: Bilingual In-App Help Switcher & Expanded Documentation (`StudioDocumentationSupport`)
 - **アプリ内ヘルプの日英言語ピッカー ＆ 言語連動オンラインマニュアル**: `StereoStudioCore` の `StudioDocumentationSupport` により、ヘルプウィンドウ内の日英切替ピッカー・オンラインマニュアルボタン・ヘルプメニュー導線を統一。
