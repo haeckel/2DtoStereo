@@ -381,33 +381,45 @@ extension StereoImageIO {
             return false
         }
         var fullDepth = [Float](repeating: 0, count: width * height)
-        let invW = 1.0 / Float(max(1, width - 1))
-        let invH = 1.0 / Float(max(1, height - 1))
-        for y in 0..<height {
-            let v = Float(y) * invH
-            let row = y * width
-            for x in 0..<width {
-                let u = Float(x) * invW
+        if depthW == width && depthH == height {
+            let applyGamma = abs(depthGamma - 1.0) > 0.01
+            let invGamma = Float(1.0 / max(0.2, depthGamma))
+            for i in 0..<(width * height) {
+                var disp = disparityMap[i]
+                if applyGamma {
+                    disp = pow(max(0.0001, disp), invGamma)
+                }
+                disp = min(1.0, max(0.0, disp))
                 // DepthStereo / PanorStereo 共通 RGB+D 規約 (0=near, 1=far) へ反転変換
-                let disp = TwoDToStereoDepthSynthesizer.sampleNormalizedDisparity(
-                    disparityMap: disparityMap,
-                    depthW: depthW,
-                    depthH: depthH,
-                    u: u,
-                    v: v,
-                    depthGamma: depthGamma
-                )
-                fullDepth[row + x] = max(0.0, min(1.0, 1.0 - disp))
+                fullDepth[i] = max(0.0, min(1.0, 1.0 - disp))
+            }
+        } else {
+            let invW = 1.0 / Float(max(1, width))
+            let invH = 1.0 / Float(max(1, height))
+            for y in 0..<height {
+                let v = Float(y) * invH
+                let row = y * width
+                for x in 0..<width {
+                    let u = Float(x) * invW
+                    // DepthStereo / PanorStereo 共通 RGB+D 規約 (0=near, 1=far) へ反転変換
+                    let disp = TwoDToStereoDepthSynthesizer.sampleNormalizedDisparity(
+                        disparityMap: disparityMap,
+                        depthW: depthW,
+                        depthH: depthH,
+                        u: u,
+                        v: v,
+                        depthGamma: depthGamma
+                    )
+                    fullDepth[row + x] = max(0.0, min(1.0, 1.0 - disp))
+                }
             }
         }
-        guard let depthPNG = RGBDImageCodec.encodeDisparityTo16BitPNG(
-                values: fullDepth,
+        guard let rgbdData = RGBDImageCodec.composeRGBD16BitSideBySidePNG(
+                colorImage: colorCG,
+                disparityValues: fullDepth,
                 width: width,
                 height: height
-              ),
-              let depthSrc = CGImageSourceCreateWithData(depthPNG as CFData, nil),
-              let depthCG = CGImageSourceCreateImageAtIndex(depthSrc, 0, nil),
-              let rgbdData = RGBDImageCodec.composeRGBDSideBySidePNG(colorImage: colorCG, depthImage: depthCG) else {
+              ) else {
             return false
         }
         do {

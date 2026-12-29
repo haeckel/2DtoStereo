@@ -596,4 +596,68 @@ final class TwoDToStereoCoreTests: XCTestCase {
         XCTAssertEqual(tinyPrefHit?.url.path, tinyURL.path)
         XCTAssertEqual(tinyPrefHit?.model, .ddColorTiny)
     }
+
+    // MARK: - 13. 16-bit RGB+D Side-by-Side PNG Roundtrip Accuracy & Polarity
+
+    func testSaveRGBDPNG16BitRoundtripAccuracyAndPolarity() throws {
+        let w = 128, h = 64
+        var colorRGB = [UInt8](repeating: 0, count: w * h * 3)
+        for y in 0..<h {
+            for x in 0..<w {
+                let p = (y * w + x) * 3
+                colorRGB[p] = UInt8((x * 255) / max(1, w - 1))
+                colorRGB[p + 1] = UInt8((y * 255) / max(1, h - 1))
+                colorRGB[p + 2] = 140
+            }
+        }
+
+        // 5 段階のチェックポイント (0.0, 0.25, 0.50, 0.75, 1.0) + 滑らかなグラデーション
+        let checkpoints: [Float] = [0.0, 0.25, 0.50, 0.75, 1.0]
+        var disp = [Float](repeating: 0, count: w * h)
+        for y in 0..<h {
+            for x in 0..<w {
+                if y < h / 2 {
+                    let band = min(checkpoints.count - 1, (x * checkpoints.count) / w)
+                    disp[y * w + x] = checkpoints[band]
+                } else {
+                    disp[y * w + x] = Float(x) / Float(w - 1)
+                }
+            }
+        }
+
+        let tmpDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("T2SRGBD16_\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: tmpDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tmpDir) }
+
+        let outURL = tmpDir.appendingPathComponent("sample_rgbd.png")
+        XCTAssertTrue(
+            StereoImageIO.saveRGBDPNG(
+                colorRGB: colorRGB,
+                width: w,
+                height: h,
+                disparityMap: disp,
+                depthW: w,
+                depthH: h,
+                to: outURL,
+                depthGamma: 1.0
+            )
+        )
+
+        guard let split = RGBDImageCodec.autoSplitRGBDFileIfApplicable(url: outURL) else {
+            XCTFail("RGBDImageCodec.autoSplitRGBDFileIfApplicable must decode 16-bit RGB+D PNG written by 2DtoStereo")
+            return
+        }
+        XCTAssertEqual(split.width, w)
+        XCTAssertEqual(split.height, h)
+        XCTAssertEqual(split.disparityValues.count, w * h)
+
+        // StereoImageIO.saveRGBDPNG は DepthStereo / PanorStereo 規約 (0=near, 1=far = 1.0 - disp) へ変換して保存する
+        var maxAbsErr: Float = 0.0
+        for i in 0..<(w * h) {
+            let expected = 1.0 - disp[i]
+            maxAbsErr = max(maxAbsErr, abs(split.disparityValues[i] - expected))
+        }
+        XCTAssertLessThan(maxAbsErr, 1e-4, "16-bit RGB+D roundtrip maxAbsError must be < 1e-4 (got \(maxAbsErr))")
+    }
 }
