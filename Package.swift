@@ -5,7 +5,7 @@ let package = Package(
     name: "TwoDToStereo",
     defaultLocalization: "ja",
     platforms: [
-        .macOS(.v14)
+        .macOS("27.0")
     ],
     products: [
         .executable(
