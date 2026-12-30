@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>2DtoStereo マニュアル (v0.2.3)</title>
+<title>2DtoStereo マニュアル (v0.3.0)</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -86,7 +86,7 @@
 <body>
   <main class="manual-wrap">
     <div>
-      <span class="badge">v0.2.3</span>
+      <span class="badge">v0.3.0</span>
       <span class="badge">2026.12 · Shared Model Hub</span>
       <span class="badge">StereoStudio Labs</span>
       <span class="badge">Apple Silicon Native</span>
@@ -112,7 +112,7 @@
 
     <h2 id="quickstart">1. クイックスタート（5 分ガイド）</h2>
     <div class="card">
-      <p>アプリ本体は DDColor モデルのオンデマンド化により <strong>約 79 MB</strong> の超軽量構成で、Apple 公証済み DMG からドラッグ＆ドロップで導入できます（macOS 14.0 以降・Apple Silicon 推奨）。</p>
+      <p>アプリ本体は DDColor モデルのオンデマンド化により <strong>約 79 MB</strong> の超軽量構成で、Apple 公証済み DMG（<code>2DtoStereo-macOS27.dmg</code>）からドラッグ＆ドロップで導入できます（<strong>macOS 27.0 以降・Apple Silicon 必須</strong>。macOS 14〜26 環境向けには最終互換版 <code>v0.2.3</code> をアーカイブ維持）。</p>
       <ol>
         <li><strong>写真・動画、またはフォルダを開く</strong>：ウィンドウへ 2D 写真（JPG / PNG / HEIC / TIFF / WebP / AVIF / JXL）や 2D 動画（MP4 / MOV / M4V）をドラッグ＆ドロップするか、<kbd>⌘</kbd><kbd>O</kbd>（単体）／<kbd>⇧</kbd><kbd>⌘</kbd><kbd>O</kbd>（作業フォルダ）で開きます。</li>
         <li><strong>AI モデルを準備する</strong>：<kbd>⌘</kbd><kbd>,</kbd>（<strong>設定 ＞ AI モデル</strong>）から好みの深度エンジン（迷ったら <strong>Apple Depth Pro 2 Small または Base</strong>）と補助モデル（<strong>LaMa</strong> / <strong>DDColor-Large FP16</strong>）を 1 クリックでダウンロードします。他の StereoStudio アプリで導入済みのモデルは自動共有されます。</li>
@@ -155,7 +155,7 @@
           <li><strong>AI 深度エンジン切替</strong>：9 種の Core ML 深度モデルを切替。未導入時は「モデル設定…」導線を表示。</li>
           <li><strong>Stereo Base (%) / Depth Offset / Depth Gamma</strong>：立体感の強さ、飛び出し基準面（ゼロ視差面）、奥行きカーブをリアルタイム調整。</li>
           <li><strong>Stereo Depth Budget メーター</strong>：最前景・最遠景の視差パーセントと窓違反リスクを可視化し、目に優しい快適域へ誘導。</li>
-          <li><strong>LaMa Clean-Plate DIBR ＆ 自動クロップ</strong>：前方 Z バッファ Metal ワープ＋LaMa 背景補完＋<code>Auto-Crop Occlusion Borders</code> により、ゴーストや画面端の引き伸ばしを抑制。</li>
+          <li><strong>LaMa Clean-Plate DIBR（2 層 LDI ソフト境界 Color Unmixing ＆ <code>highResTileMode</code> ROI LaMa）＆ 自動クロップ</strong>：前方 Z バッファ Metal ワープ＋高解像度 ROI LaMa 背景補完＋ソフト境界 Color Unmixing＋<code>Auto-Crop Occlusion Borders</code> により、前景エッジのハローや画面端の引き伸ばしを抑制。</li>
         </ul>
       </div>
 
@@ -187,7 +187,7 @@
     <div class="card">
       <h3>4.1 Stateful 動画深度推論（チラつき抑止）</h3>
       <ul>
-        <li><strong>Apple Depth Pro 2 MLState（macOS 15+）</strong>：前フレームの隠れ状態を次フレームへ引き継ぐ Stateful 推論により、フレーム間の奥行き脈動（フリッカー）を構造的に抑止します。</li>
+        <li><strong>Apple Depth Pro 2 MLState（Stateful 推論）</strong>：前フレームの隠れ状態を次フレームへ引き継ぐ Stateful 推論により、フレーム間の奥行き脈動（フリッカー）を構造的に抑止します。</li>
         <li><strong>時間的平滑化 (EMA) / 深度レンジ固定 (Lock Depth Range) / 自動カット検出 (Auto Cut Detection)</strong>：シーン切り替わりや暗転を自動検知して状態をリセットしつつ、同一カット内の奥行きレンジを安定化します。</li>
         <li><strong>HDR 保持（Preserve HDR 10-bit HLG）</strong>：iPhone 等で撮影した 10-bit HLG HDR 動画の広ダイナミックレンジを維持したまま MV-HEVC 空間ビデオへ変換できます。</li>
       </ul>

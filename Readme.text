@@ -1,4 +1,25 @@
 ================================================================================
+2DtoStereo v0.3.0 リリースノート / Release Notes (2026.12.30)
+Edition: 2026.12 · macOS 27 Native（macOS 27.0+ ネイティブ世代）
+動作要件 / Requirement: macOS 27.0+ (Apple Silicon)
+※ macOS 14〜26 環境では最終互換版 v0.2.3 をご利用ください。
+================================================================================
+
+[ja]
+2DtoStereo v0.3.0 — 2 層 LDI ソフト境界 Color Unmixing ＆ highResTileMode ROI LaMa・macOS 27.0+ 基盤統一
+- 静止画 2D→3D 合成に `StereoStudioCore v1.1.0` の 2 層 LDI ソフト境界 Color Unmixing および
+  `highResTileMode` ROI LaMa クリーンプレート生成を導入し、前景境界のハロー抑制と遮蔽補完精度を大幅に向上しました。
+- 最小動作要件を macOS 27.0+（Apple Silicon）へ統一し、OS ガード付きの専用自動アップデートチャネル
+  （`update-macos27.json`）へ移行しました（macOS 14〜26 最終互換版 v0.2.3 はアーカイブ維持）。
+
+[en]
+2DtoStereo v0.3.0 — 2-Layer LDI Soft-Edge Color Unmixing, highResTileMode ROI LaMa & macOS 27.0+ Native Foundation
+- Enabled `StereoStudioCore v1.1.0` 2-layer LDI soft-edge Color Unmixing and `highResTileMode`
+  ROI LaMa clean-plate generation for still 2D-to-3D synthesis to suppress edge halos and refine disocclusion filling.
+- Unified the deployment target to macOS 27.0+ (Apple Silicon) and transitioned auto-updates to the
+  OS-guarded `update-macos27.json` channel (frozen v0.2.3 remains archived for macOS 14–26).
+
+================================================================================
 2DtoStereo v0.2.3 リリースノート / Release Notes (2026.12.29)
 Edition: 2026.12 · Shared Model Hub（共通モデル基盤エディション）
 ================================================================================

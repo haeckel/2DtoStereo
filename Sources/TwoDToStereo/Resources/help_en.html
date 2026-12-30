@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>2DtoStereo Manual (v0.2.3)</title>
+<title>2DtoStereo Manual (v0.3.0)</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -86,7 +86,7 @@
 <body>
   <main class="manual-wrap">
     <div>
-      <span class="badge">v0.2.3</span>
+      <span class="badge">v0.3.0</span>
       <span class="badge">2026.12 · Shared Model Hub</span>
       <span class="badge">StereoStudio Labs</span>
       <span class="badge">Apple Silicon Native</span>
@@ -112,7 +112,7 @@
 
     <h2 id="quickstart">1. Quick Start (5-Minute Guide)</h2>
     <div class="card">
-      <p>With on-demand DDColor model sharing, the app bundle is an ultra-light <strong>~79 MB</strong> notarized macOS application (macOS 14.0+, Apple Silicon recommended).</p>
+      <p>With on-demand DDColor model sharing, the app bundle is an ultra-light <strong>~79 MB</strong> notarized macOS application (<code>2DtoStereo-macOS27.dmg</code>; <strong>macOS 27.0+ Apple Silicon required</strong>. Frozen <code>v0.2.3</code> remains archived for macOS 14–26).</p>
       <ol>
         <li><strong>Open Media or a Workspace Folder</strong>: Drag and drop 2D photos (JPG / PNG / HEIC / TIFF / WebP / AVIF / JXL) or 2D videos (MP4 / MOV / M4V) into the window, or press <kbd>⌘</kbd><kbd>O</kbd> (single file) / <kbd>⇧</kbd><kbd>⌘</kbd><kbd>O</kbd> (workspace folder).</li>
         <li><strong>Prepare Shared AI Models</strong>: Open <kbd>⌘</kbd><kbd>,</kbd> (<strong>Settings &gt; AI Models</strong>) and download a depth engine in one click (<strong>Apple Depth Pro 2 Small or Base</strong> is recommended to start) plus auxiliary models (<strong>LaMa</strong> / <strong>DDColor-Large FP16</strong>). Models already installed by other StereoStudio apps are shared automatically.</li>
@@ -155,7 +155,7 @@
           <li><strong>AI Depth Engine Picker</strong>: Switch among all 9 Core ML engines, with direct <em>Model Settings…</em> access if a model is not yet installed.</li>
           <li><strong>Stereo Base (%) / Depth Offset / Depth Gamma</strong>: Real-time control of stereo strength, zero-parallax plane, and depth response curve.</li>
           <li><strong>Stereo Depth Budget Meter</strong>: Displays near/far parallax percentages and window-violation warnings to stay within Percival's comfort zone.</li>
-          <li><strong>LaMa Clean-Plate DIBR &amp; Auto-Crop</strong>: Forward Z-buffer Metal warping with LaMa background fill and <code>Auto-Crop Occlusion Borders</code> to prevent edge stretching and ghosting.</li>
+          <li><strong>LaMa Clean-Plate DIBR (2-Layer LDI Soft-Edge Color Unmixing &amp; <code>highResTileMode</code> ROI LaMa) &amp; Auto-Crop</strong>: Forward Z-buffer Metal warping with high-resolution ROI LaMa background fill, soft-edge Color Unmixing, and <code>Auto-Crop Occlusion Borders</code> to prevent edge stretching and ghosting.</li>
         </ul>
       </div>
 
@@ -187,7 +187,7 @@
     <div class="card">
       <h3>4.1 Stateful Temporal Video Depth</h3>
       <ul>
-        <li><strong>Apple Depth Pro 2 MLState (macOS 15+)</strong>: Propagates hidden temporal state across frames to structurally suppress depth flickering.</li>
+        <li><strong>Apple Depth Pro 2 MLState (Stateful Temporal Inference)</strong>: Propagates hidden temporal state across frames to structurally suppress depth flickering.</li>
         <li><strong>Temporal Smoothing (EMA), Lock Depth Range &amp; Auto Cut Detection</strong>: Stabilizes depth across a shot while automatically resetting state on scene cuts or fades to black.</li>
         <li><strong>Preserve HDR (10-bit HLG)</strong>: Preserves 10-bit HLG HDR dynamic range from modern cameras when exporting MV-HEVC Spatial Videos.</li>
       </ul>

@@ -1,16 +1,20 @@
 # 2DtoStereo 🌌👓
 
-[![Version](https://img.shields.io/badge/version-0.2.3-38BDF8.svg)](https://2dtostereo.p-media.jp/)
-[![Platform](https://img.shields.io/badge/platform-macOS%2014.0+-lightgrey.svg)](https://apple.co/macos)
-[![Technology](https://img.shields.io/badge/tech-2D%E2%86%923D%20%7C%20LaMa%20DIBR%20%7C%20Depth%20Pro%202%20Stateful%20%7C%20MV--HEVC-2E90FA.svg)](https://2dtostereo.p-media.jp/)
+[![Version](https://img.shields.io/badge/version-0.3.0-38BDF8.svg)](https://2dtostereo.p-media.jp/)
+[![Platform](https://img.shields.io/badge/platform-macOS%2027.0+-lightgrey.svg)](https://apple.co/macos)
+[![Technology](https://img.shields.io/badge/tech-2D%E2%86%923D%20%7C%202--Layer%20LDI%20ROI%20LaMa%20%7C%20Depth%20Pro%202%20Stateful%20%7C%20MV--HEVC-2E90FA.svg)](https://2dtostereo.p-media.jp/)
 
 **2DtoStereo** is a native macOS Apple Silicon studio application dedicated to transforming standard **2D photographs and 2D videos** into comfortable, high-fidelity stereoscopic 3D media—including **Apple Vision Pro Spatial Photos (HEIC) and Spatial Videos (MV-HEVC)**, Side-by-Side (SBS), Dubois / Color / Gray Anaglyph, Polarized, MPO, and 16-bit Depth / RGB+D.
 
-Built as the dedicated 2D-to-3D conversion studio in the **StereoStudio Labs** family (alongside **ViewStereo**, **SplatStereo**, **DepthStereo**, and **PanorStereo**), **2DtoStereo** shares all 9 Core ML depth engines via `StereoStudioCore` with zero duplicate model storage.
+Built as the dedicated 2D-to-3D conversion studio in the **StereoStudio Labs** family (alongside **ViewStereo**, **SplatStereo**, **DepthStereo**, and **PanorStereo**), **2DtoStereo** runs natively on **macOS 27.0+ (Apple Silicon)** and shares all 9 Core ML depth engines via `StereoStudioCore v1.1.0` with zero duplicate model storage. *(Users on macOS 14–26 can continue using the frozen final compatible release **`v0.2.3`** from the official website or GitHub Releases.)*
 
 ---
 
 ## 🚀 Key Features
+
+### 🌟 v0.3.0 New: 2-Layer LDI Soft-Edge Color Unmixing, `highResTileMode` ROI LaMa & macOS 27.0+ Native Foundation
+- **2 層 LDI ソフト境界 Color Unmixing ＆ `highResTileMode` ROI LaMa**: 静止画 2D→3D 合成において `StereoStudioCore v1.1.0` のソフト境界 Color Unmixing と高解像度 ROI LaMa クリーンプレート生成を有効化し、前景エッジの色にじみ（ハロー）抑制とディソクルージョン領域の精緻な補完を実現しました。
+- **`macOS 27.0+` ネイティブ基盤統一（`Edition: 2026.12 · macOS 27 Native`）**: 最小要件を `macOS 27.0+`（Apple Silicon）へ統一し、OS 要件ガード付きの専用自動アップデートチャネル（`update-macos27.json`）へ移行しました。
 
 ### 🎯 v0.2.3 New: 16-bit RGB+D Export, 1px Alignment Fix & StereoStudioCore Sync
 - **RGB+D 書き出しの 16-bit 化 ＆ 座標整合**: RGB+D 書き出しを 16-bit（`composeRGBD16BitSideBySidePNG`）へアップグレードし、カラーと深度が同解像度時の 1px 座標ズレを解消しました。
