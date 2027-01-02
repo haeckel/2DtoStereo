@@ -1,4 +1,21 @@
 ================================================================================
+2DtoStereo v0.3.1 リリースノート / Release Notes (2027.01.02)
+Edition: 2027.01 · macOS 27 Native（macOS 27.0+ ネイティブ世代）
+動作要件 / Requirement: macOS 27.0+ (Apple Silicon)
+※ macOS 14〜26 環境では最終互換版 v0.2.3 をご利用ください。
+================================================================================
+
+[ja]
+2DtoStereo v0.3.1 — Apple Depth Pro 2 H+（最高峰）＆ 高精細 720p Multi-function 推論対応
+- 深度エンジンラインナップに最上位モデル `Depth Pro 2 H+`（`depthpro2-h_w4.mlpackage` / Apple AMLR 非商用・研究目的）を追加し、全 10 種の単眼深度エンジンに対応しました。
+- Depth Pro 2 系（S / B / L / H+）で「高精細 720p 推論 (`res_1280x720`)」トグルを追加し、静止画・動画とも 480p / 720p を自在に切り替え可能になりました（非対応モデルでは自動的に標準 480p へ安全フォールバック）。
+
+[en]
+2DtoStereo v0.3.1 — Apple Depth Pro 2 H+ (Flagship) & High-Res 720p Multi-Function Inference
+- Added the flagship `Depth Pro 2 H+` model (`depthpro2-h_w4.mlpackage`, Apple AMLR non-commercial/research license), expanding the monocular depth lineup to 10 engines.
+- Added the "High-Res 720p Inference (`res_1280x720`)" toggle for all Depth Pro 2 tiers (S / B / L / H+) across still images and videos, with safe automatic fallback to 480p when unsupported.
+
+================================================================================
 2DtoStereo v0.3.0 リリースノート / Release Notes (2026.12.30)
 Edition: 2026.12 · macOS 27 Native（macOS 27.0+ ネイティブ世代）
 動作要件 / Requirement: macOS 27.0+ (Apple Silicon)

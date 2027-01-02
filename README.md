@@ -1,6 +1,6 @@
 # 2DtoStereo 🌌👓
 
-[![Version](https://img.shields.io/badge/version-0.3.0-38BDF8.svg)](https://2dtostereo.p-media.jp/)
+[![Version](https://img.shields.io/badge/version-0.3.1-38BDF8.svg)](https://2dtostereo.p-media.jp/)
 [![Platform](https://img.shields.io/badge/platform-macOS%2027.0+-lightgrey.svg)](https://apple.co/macos)
 [![Technology](https://img.shields.io/badge/tech-2D%E2%86%923D%20%7C%202--Layer%20LDI%20ROI%20LaMa%20%7C%20Depth%20Pro%202%20Stateful%20%7C%20MV--HEVC-2E90FA.svg)](https://2dtostereo.p-media.jp/)
 
@@ -11,6 +11,10 @@ Built as the dedicated 2D-to-3D conversion studio in the **StereoStudio Labs** f
 ---
 
 ## 🚀 Key Features
+
+### 👑 v0.3.1 New: Apple Depth Pro 2 H+ (Flagship) & High-Res 720p Multi-Function Inference
+- **Apple Depth Pro 2 H+（最高峰）対応**: 共有 `StereoStudioCore` を通じて最上位モデル `Depth Pro 2 H+`（`depthpro2-h_w4.mlpackage` / Apple AMLR 非商用・研究目的）を追加し、単眼深度エンジン全 10 種体制へ拡張しました。
+- **高精細 720p 推論 (`res_1280x720`) トグル**: Depth Pro 2 系（S / B / L / H+）で静止画・動画とも 480p / 720p を切り替え可能になりました（非対応時は自動的に 480p へ安全フォールバック）。
 
 ### 🌟 v0.3.0 New: 2-Layer LDI Soft-Edge Color Unmixing, `highResTileMode` ROI LaMa & macOS 27.0+ Native Foundation
 - **2 層 LDI ソフト境界 Color Unmixing ＆ `highResTileMode` ROI LaMa**: 静止画 2D→3D 合成において `StereoStudioCore v1.1.0` のソフト境界 Color Unmixing と高解像度 ROI LaMa クリーンプレート生成を有効化し、前景エッジの色にじみ（ハロー）抑制とディソクルージョン領域の精緻な補完を実現しました。
