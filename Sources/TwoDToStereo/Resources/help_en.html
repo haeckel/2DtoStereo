@@ -125,11 +125,11 @@
     <div class="card">
       <p>Since v0.2.0, downloaded models are stored in the cross-app folder <code>~/Library/Application Support/StereoStudio/Models/</code> and shared across all five apps (ViewStereo, 2DtoStereo, SplatStereo, DepthStereo, and PanorStereo) with zero duplicate downloads. Use Settings &gt; AI Models for one-click download, deletion, and unified memory release.</p>
 
-      <h3>2.1 9 Core ML Depth Engines</h3>
+      <h3>2.1 10 Core ML Depth Engines</h3>
       <table>
         <thead><tr><th>Model</th><th>Best For</th><th>Highlights &amp; Size</th></tr></thead>
         <tbody>
-          <tr><td><strong>Apple Depth Pro 2 (Small / Base / Large)</strong></td><td>Video 2D→3D (Recommended) &amp; all-around stills</td><td>Combines Core ML <code>MLState</code> temporal consistency with metric depth to suppress video depth flicker (Small ~51 MB / Base ~188 MB / Large ~891 MB).</td></tr>
+          <tr><td><strong>Apple Depth Pro 2 (Small / Base / Large / H+)</strong></td><td>Video 2D→3D (Recommended) &amp; all-around stills</td><td>Combines Core ML <code>MLState</code> temporal consistency with metric depth to suppress video depth flicker (Small ~51 MB / Base ~188 MB / Large ~891 MB / H+ <code>depthpro2-h_w4.mlpackage</code> ~1.6 GB), with optional High-Res 720p Multi-function still inference (<code>res_1280x720</code>, high memory recommended; Apple AMLR, non-commercial / research purposes only).</td></tr>
           <tr><td><strong>Apple Depth Pro (1)</strong></td><td>High-detail portraits &amp; stills</td><td>Up to 1536×1536 sharp boundary detail—ideal for fine hair, foliage, and delicate silhouettes.</td></tr>
           <tr><td><strong>MoGe-2 (ViT-B / ViT-L)</strong></td><td>Architecture, interiors &amp; geometric perspective</td><td>Microsoft Research geometry- and normal-focused engine (MIT) with clean planar perspective.</td></tr>
           <tr><td><strong>Depth Anything 3 (DA3Mono-Large)</strong></td><td>General stills, landscapes &amp; complex scenes</td><td>Strong background separation and balanced contrast across wide scenes.</td></tr>
@@ -152,7 +152,7 @@
       <div class="mini-box">
         <h3>Tab 0 (⌥⌘1): 2D→3D &amp; Stereo Window</h3>
         <ul>
-          <li><strong>AI Depth Engine Picker</strong>: Switch among all 9 Core ML engines, with direct <em>Model Settings…</em> access if a model is not yet installed.</li>
+          <li><strong>AI Depth Engine Picker</strong>: Switch among all 10 Core ML engines, with direct <em>Model Settings…</em> access if a model is not yet installed.</li>
           <li><strong>Stereo Base (%) / Depth Offset / Depth Gamma</strong>: Real-time control of stereo strength, zero-parallax plane, and depth response curve.</li>
           <li><strong>Stereo Depth Budget Meter</strong>: Displays near/far parallax percentages and window-violation warnings to stay within Percival's comfort zone.</li>
           <li><strong>LaMa Clean-Plate DIBR (2-Layer LDI Soft-Edge Color Unmixing &amp; <code>highResTileMode</code> ROI LaMa) &amp; Auto-Crop</strong>: Forward Z-buffer Metal warping with high-resolution ROI LaMa background fill, soft-edge Color Unmixing, and <code>Auto-Crop Occlusion Borders</code> to prevent edge stretching and ghosting.</li>

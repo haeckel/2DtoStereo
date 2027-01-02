@@ -43,6 +43,12 @@ public final class TwoDToStereoSettings: ObservableObject {
         set { depthModelEngineRaw = newValue.rawValue }
     }
 
+    @Published public var depthPro2HighRes720p: Bool = UserDefaults.standard.bool(forKey: "T2S.depthPro2HighRes720p") {
+        didSet {
+            UserDefaults.standard.set(depthPro2HighRes720p, forKey: "T2S.depthPro2HighRes720p")
+        }
+    }
+
     @Published public var preferredColorizerModelRaw: String = UserDefaults.standard.string(forKey: "T2S.preferredColorizerModel") ?? StudioAuxiliaryModel.ddColorLarge.rawValue {
         didSet {
             UserDefaults.standard.set(preferredColorizerModelRaw, forKey: "T2S.preferredColorizerModel")

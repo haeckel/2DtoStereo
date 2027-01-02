@@ -123,7 +123,12 @@ struct TwoDToStereoSettingsView: View {
                     }
                 }
 
-                Section("深度推定 AI モデル（全 9 種・シリーズ自動共有）") {
+                Section("深度推定 AI モデル（全 10 種・シリーズ自動共有）") {
+                    if settings.preferredDepthEngine.isDepthPro2Engine {
+                        Toggle(NSLocalizedString("Depth Pro 2 High-Res 720p Still Toggle", bundle: .module, comment: ""), isOn: $settings.depthPro2HighRes720p)
+                            .toggleStyle(.checkbox)
+                            .font(.caption)
+                    }
                     ForEach(StudioDepthEngine.allCases) { engine in
                         depthModelRow(engine)
                     }

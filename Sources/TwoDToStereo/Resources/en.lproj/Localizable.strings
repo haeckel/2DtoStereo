@@ -779,7 +779,8 @@
 "Open Media / Folder" = "Open Media / Folder";
 "2D Photos & 2D Videos" = "2D Photos & 2D Videos";
 "AI Depth & DIBR" = "AI Depth & DIBR";
-"9 Engines & LaMa Clean-Plate" = "9 Engines & LaMa Clean-Plate";
+"9 Engines & LaMa Clean-Plate" = "10 Engines & LaMa Clean-Plate";
 "Tone, Deblur & AI Color" = "Tone, Deblur & AI Color";
 "Spatial & Batch" = "Spatial & Batch";
 "MV-HEVC, SBS & Batch Queue" = "MV-HEVC, SBS & Batch Queue";
+"Depth Pro 2 High-Res 720p Still Toggle" = "Depth Pro 2 High-Res 720p Still Inference (res_1280x720 · High Memory)";

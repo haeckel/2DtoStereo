@@ -93,7 +93,7 @@
     </div>
     <h1>2DtoStereo ユーザーガイド・完全マニュアル</h1>
     <p style="color:var(--muted);">
-      <strong>2DtoStereo</strong> は、通常の 2D 写真および 2D 動画を 100% オンデバイス AI 深度推定（全 9 種 Core ML モデル）＋ LaMa AI クリーンプレート補完 Metal DIBR により、Apple Vision Pro 空間写真（HEIC）／空間ビデオ（MV-HEVC）・Side-by-Side・アナグリフ・偏光 3D へ高品質変換する macOS ネイティブスタジオです。
+      <strong>2DtoStereo</strong> は、通常の 2D 写真および 2D 動画を 100% オンデバイス AI 深度推定（全 10 種 Core ML モデル）＋ LaMa AI クリーンプレート補完 Metal DIBR により、Apple Vision Pro 空間写真（HEIC）／空間ビデオ（MV-HEVC）・Side-by-Side・アナグリフ・偏光 3D へ高品質変換する macOS ネイティブスタジオです。
     </p>
 
     <div class="callout warn">
@@ -129,7 +129,7 @@
       <table>
         <thead><tr><th>モデル名</th><th>おすすめ用途</th><th>特徴・サイズ目安</th></tr></thead>
         <tbody>
-          <tr><td><strong>Apple Depth Pro 2 (Small / Base / Large)</strong></td><td>動画 2D→3D（最推奨）・万能静止画</td><td>Core ML <code>MLState</code> による時間的一貫性（Stateful 推論）と実寸深度を両立。動画のチラつきが極めて少ない（Small 約51MB / Base 約188MB / Large 約891MB）。</td></tr>
+          <tr><td><strong>Apple Depth Pro 2 (Small / Base / Large / H+)</strong></td><td>動画 2D→3D（最推奨）・万能静止画</td><td>Core ML <code>MLState</code> による時間的一貫性（Stateful 推論）と実寸深度を両立。動画のチラつきが極めて少ない（Small 約51MB / Base 約188MB / Large 約891MB / H+ <code>depthpro2-h_w4.mlpackage</code> 約1.6GB）。静止画では Multi-function 高精細 720p 推論（<code>res_1280x720</code>・大容量メモリ推奨）も選択可能（Apple AMLR・非商用／研究目的限定）。</td></tr>
           <tr><td><strong>Apple Depth Pro (1)</strong></td><td>高精細ポートレート・静止画</td><td>最大 1536×1536 相当の細密輪郭。人物の髪や木の枝などの境界描写に優れます。</td></tr>
           <tr><td><strong>MoGe-2 (ViT-B / ViT-L)</strong></td><td>建築・室内・街並み・遠近感重視</td><td>Microsoft Research 製の幾何学・法線重視モデル（MIT）。平面の歪みが少なく自然な奥行き構造を再現。</td></tr>
           <tr><td><strong>Depth Anything 3 (DA3Mono-Large)</strong></td><td>汎用静止画・複雑シーン・風景</td><td>広角風景や複雑な背景分離に強く、安定したコントラストの深度マップを生成します。</td></tr>

@@ -42,6 +42,10 @@ public final class TwoDToStereoDepthSynthesizer: @unchecked Sendable {
 
     // MARK: - Disparity Estimation
 
+    private static var configuredDepthPro2Resolution: StudioDepthPro2Resolution {
+        UserDefaults.standard.bool(forKey: "T2S.depthPro2HighRes720p") ? .high720p : .standard480p
+    }
+
     public func estimateDisparity(
         rgb: [UInt8],
         width: Int,
@@ -55,7 +59,8 @@ public final class TwoDToStereoDepthSynthesizer: @unchecked Sendable {
             height: height,
             preferredEngine: preferredEngine,
             releaseAfterInference: releaseAfterInference,
-            preferredAppFolder: Self.appFolderName
+            preferredAppFolder: Self.appFolderName,
+            depthPro2Resolution: Self.configuredDepthPro2Resolution
         )
     }
 
@@ -68,7 +73,8 @@ public final class TwoDToStereoDepthSynthesizer: @unchecked Sendable {
             cgImage: cgImage,
             preferredEngine: preferredEngine,
             releaseAfterInference: releaseAfterInference,
-            preferredAppFolder: Self.appFolderName
+            preferredAppFolder: Self.appFolderName,
+            depthPro2Resolution: Self.configuredDepthPro2Resolution
         )
     }
 

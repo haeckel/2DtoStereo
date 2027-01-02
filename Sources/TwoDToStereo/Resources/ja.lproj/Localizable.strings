@@ -787,7 +787,8 @@
 "Open Media / Folder" = "フォルダ・素材を開く";
 "2D Photos & 2D Videos" = "2D写真・2D動画に対応";
 "AI Depth & DIBR" = "AI深度推定・DIBR";
-"9 Engines & LaMa Clean-Plate" = "9種モデル・LaMa補完";
+"9 Engines & LaMa Clean-Plate" = "10種モデル・LaMa補完";
 "Tone, Deblur & AI Color" = "階調補正・デブラー・彩色";
 "Spatial & Batch" = "空間出力・一括バッチ";
 "MV-HEVC, SBS & Batch Queue" = "空間写真・動画・一括処理";
+"Depth Pro 2 High-Res 720p Still Toggle" = "Depth Pro 2 高精細 720p 静止画推論 (res_1280x720・大容量メモリ推奨)";

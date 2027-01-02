@@ -36,9 +36,9 @@
 
 2DtoStereo downloads and shares the following optional Core ML monocular depth models across StereoStudio Labs apps via `~/Library/Application Support/StereoStudio/Models/`:
 
-- **Apple Depth Pro & Apple Depth Pro 2 (Small / Base / Large)**
-  - **Source**: [https://github.com/apple/ml-depth-pro](https://github.com/apple/ml-depth-pro) / [https://huggingface.co/apple/DepthPro2-coreml](https://huggingface.co/apple/DepthPro2-coreml)
-  - **License**: Apple Machine Learning Research Model License Agreement (Apple AMLR)
+- **Apple Depth Pro & Apple Depth Pro 2 (Small / Base / Large / H+ — `depthpro2-{s,b,l,h}_w4.mlpackage`, Multi-function `res_854x480` / `res_1280x720`)**
+  - **Source**: [https://github.com/apple/ml-depth-pro](https://github.com/apple/ml-depth-pro) / [https://github.com/apple-aiml-research/ml-depth-pro-2](https://github.com/apple-aiml-research/ml-depth-pro-2) / [https://huggingface.co/apple/DepthPro2-coreml](https://huggingface.co/apple/DepthPro2-coreml)
+  - **License**: Apple Machine Learning Research Model License Agreement (Apple AMLR — Non-commercial / Research Purposes only; user-initiated on-demand download, not bundled)
 - **MoGe-2 (ViT-B Normal / ViT-L Normal)**
   - **Authors**: Microsoft Research
   - **Source**: [https://github.com/microsoft/MoGe](https://github.com/microsoft/MoGe)
